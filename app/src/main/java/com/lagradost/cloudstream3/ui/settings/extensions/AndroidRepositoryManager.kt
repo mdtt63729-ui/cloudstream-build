@@ -59,7 +59,9 @@ object AndroidRepositoryManager : RepositoryManager {
         )
 
     override fun getRepositories(): List<RepositoryInfo> {
-        return (RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES).map { info ->
+        // Fully qualified: `RepositoryManager` in this scope is the shared view-model
+        // interface that this class implements, not the app's plugin repository object.
+        return (com.lagradost.cloudstream3.plugins.RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES).map { info ->
             info.toInfo()
         }
     }
