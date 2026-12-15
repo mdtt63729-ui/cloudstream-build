@@ -11,6 +11,10 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.lagradost.cloudstream3.mvvm.safe
+import com.lagradost.cloudstream3.insecureApp
+import com.lagradost.cloudstream3.app
+import com.lagradost.cloudstream3.UnsafeSSL
+import com.lagradost.cloudstream3.network.initClient
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.ui.settings.Globals.updateTv
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
@@ -68,6 +72,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The HTTP client must be configured before anything is fetched: Conscrypt TLS,
+        // the DNS provider preference, the disk cache and the Cloudflare / DDoS-Guard
+        // interceptors all live here. Without this, repository and extension downloads
+        // fail on most hosts.
+        app.initClient(this, ignoreSSL = false)
+        @OptIn(UnsafeSSL::class)
+        insecureApp.initClient(this, ignoreSSL = true)
+
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
