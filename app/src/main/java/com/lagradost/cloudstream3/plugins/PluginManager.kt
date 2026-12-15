@@ -278,8 +278,7 @@ object PluginManager {
         ___DO_NOT_CALL_FROM_A_PLUGIN_loadAllOnlinePlugins(activity)
         afterPluginsLoadedEvent.invoke(false)
 
-        val urls = (getKey<Array<RepositoryData>>(REPOSITORIES_KEY)
-            ?: emptyArray()) + PREBUILT_REPOSITORIES
+        val urls = RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES
 
         val onlinePlugins = urls.toList().amap {
             getRepoPlugins(it) ?: emptyList()
@@ -356,8 +355,7 @@ object PluginManager {
         assertNonRecursiveCallstack()
 
         val newDownloadPlugins = mutableListOf<String>()
-        val urls = (getKey<Array<RepositoryData>>(REPOSITORIES_KEY)
-            ?: emptyArray()) + PREBUILT_REPOSITORIES
+        val urls = RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES
         val onlinePlugins = urls.toList().amap {
             getRepoPlugins(it)?.toList() ?: emptyList()
         }.flatten().distinctBy { it.plugin.url }
@@ -835,8 +833,7 @@ object PluginManager {
         ___DO_NOT_CALL_FROM_A_PLUGIN_loadAllOnlinePlugins(activity)
         afterPluginsLoadedEvent.invoke(false)
 
-        val urls = (getKey<Array<RepositoryData>>(REPOSITORIES_KEY)
-            ?: emptyArray()) + PREBUILT_REPOSITORIES
+        val urls = RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES
         val onlinePlugins = urls.toList().amap {
             getRepoPlugins(it) ?: emptyList()
         }.flatten().distinctBy { it.plugin.url }

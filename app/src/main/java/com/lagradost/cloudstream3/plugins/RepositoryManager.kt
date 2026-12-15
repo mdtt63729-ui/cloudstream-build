@@ -240,7 +240,13 @@ object RepositoryManager {
     }
 
     fun getRepositories(): Array<RepositoryData> {
-        return getKey<Array<RepositoryData>>(REPOSITORIES_KEY) ?: emptyArray()
+        val stored = RepoStore.getAll()
+        if (stored.isNotEmpty()) return stored.toTypedArray()
+
+        // One-time migration from the old generic key/value entry.
+        val legacy = getKey<Array<RepositoryData>>(REPOSITORIES_KEY) ?: return emptyArray()
+        if (legacy.isNotEmpty()) RepoStore.save(null, legacy.toList())
+        return legacy
     }
 
     // Don't want to read before we write in another thread
@@ -256,12 +262,9 @@ object RepositoryManager {
                 /** We want to keep the ordering here, as that is the addition order */
                 currentRepos[index] = repository
             }
-            setKey(REPOSITORIES_KEY, currentRepos)
-
-            // Read back: if the value did not persist, adding a repository would look
-            // successful while the list stays empty. Fail loudly instead.
+            val saved = RepoStore.save(null, currentRepos.toList())
             val stored = getRepositories()
-            if (stored.none { it.url == repository.url }) {
+            if (!saved || stored.none { it.url == repository.url }) {
                 logError(IllegalStateException("Repository ${repository.url} was not persisted"))
                 throw IllegalStateException("Could not save the repository")
             }
@@ -275,10 +278,10 @@ object RepositoryManager {
         val extensionsDir = File(context.filesDir, ONLINE_PLUGINS_FOLDER)
 
         repoLock.withLock {
-            val currentRepos = getKey<Array<RepositoryData>>(REPOSITORIES_KEY) ?: emptyArray()
+            val currentRepos = getRepositories()
             // No duplicates
             val newRepos = currentRepos.filter { it.url != repository.url }
-            setKey(REPOSITORIES_KEY, newRepos)
+            RepoStore.save(null, newRepos.toList())
         }
 
         val file = File(

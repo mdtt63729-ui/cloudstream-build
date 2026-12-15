@@ -59,8 +59,7 @@ object AndroidRepositoryManager : RepositoryManager {
         )
 
     override fun getRepositories(): List<RepositoryInfo> {
-        return ((getKey<Array<RepositoryData>>(REPOSITORIES_KEY)
-            ?: emptyArray()) + PREBUILT_REPOSITORIES).map { info ->
+        return (RepositoryManager.getRepositories() + PREBUILT_REPOSITORIES).map { info ->
             info.toInfo()
         }
     }

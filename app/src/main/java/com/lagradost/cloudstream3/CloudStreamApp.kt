@@ -96,11 +96,14 @@ class CloudStreamApp : Application() {
             }
         }
 
-        private var _context: WeakReference<Context>? = null
-        var context
-            get() = _context?.get()
+        // Strong reference on purpose: every settings read/write in the app goes
+        // through this context. When it was held weakly, a cleared reference made
+        // every read and write silently do nothing (repositories disappeared).
+        private var _context: Context? = null
+        var context: Context?
+            get() = _context
             private set(value) {
-                _context = WeakReference(value)
+                _context = value
                 setContext(value)
             }
 
