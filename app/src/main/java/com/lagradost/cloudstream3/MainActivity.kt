@@ -83,6 +83,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var content: LinearLayout
+    private lateinit var scrollView: ScrollView
     private lateinit var status: TextView
     private lateinit var tabExtensions: Button
     private lateinit var tabExport: Button
@@ -182,12 +183,10 @@ class MainActivity : AppCompatActivity() {
         root.addView(tabs)
 
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(
-            ScrollView(this).apply {
-                addView(content, ViewGroup.LayoutParams(-1, -2))
-            },
-            LinearLayout.LayoutParams(-1, 0, 1f)
-        )
+        scrollView = ScrollView(this).apply {
+            addView(content, ViewGroup.LayoutParams(-1, -2))
+        }
+        root.addView(scrollView, LinearLayout.LayoutParams(-1, 0, 1f))
         return root
     }
 
@@ -200,9 +199,13 @@ class MainActivity : AppCompatActivity() {
     private fun render() {
         tabExtensions.isSelected = !showExport
         tabExport.isSelected = showExport
+        val previousScroll = if (::scrollView.isInitialized) scrollView.scrollY else 0
         content.removeAllViews()
         if (showExport) renderExport() else renderExtensions()
         updateStatus()
+        if (::scrollView.isInitialized) {
+            scrollView.post { scrollView.scrollTo(0, previousScroll) }
+        }
     }
 
     private fun updateStatus() {
@@ -265,12 +268,8 @@ class MainActivity : AppCompatActivity() {
                         append(if (installed) "Downloaded" else "Not downloaded")
                         plugin.description?.takeIf { it.isNotBlank() }?.let { append("\n").append(it) }
                     }
-                    val view = row(title, sub) {
-                        if (installed) {
-                            toast("Already downloaded")
-                        } else {
-                            downloadPlugin(repo, plugin.url, plugin.internalName, plugin.name)
-                        }
+                    val view = pluginRow(title, sub, installed) { button ->
+                        downloadPlugin(repo, plugin.url, plugin.internalName, plugin.name, button)
                     }
                     box.addView(view, rowParams())
                 }
@@ -344,11 +343,16 @@ class MainActivity : AppCompatActivity() {
         pluginUrl: String,
         internalName: String,
         displayName: String,
+        button: Button,
     ) {
+        button.isEnabled = false
+        button.text = "Downloading…"
         setBusy(true)
         ioSafe {
+            var ok = false
+            var error: String? = null
             try {
-                val ok = PluginManager.downloadPlugin(
+                ok = PluginManager.downloadPlugin(
                     activity = this@MainActivity,
                     pluginUrl = pluginUrl,
                     pluginHash = null,
@@ -356,16 +360,63 @@ class MainActivity : AppCompatActivity() {
                     repositoryUrl = repo.url,
                     loadPlugin = true
                 )
-                mainThread {
-                    toast(if (ok) "$displayName downloaded" else "$displayName failed")
-                    render()
-                }
             } catch (t: Throwable) {
-                mainThread { toast(t.message ?: "Download failed") }
-            } finally {
-                mainThread { setBusy(false) }
+                error = t.message ?: "Download failed"
+            }
+            mainThread {
+                setBusy(false)
+                // Only this row changes, so the list keeps its scroll position.
+                button.text = when {
+                    ok -> "Downloaded"
+                    else -> "Retry"
+                }
+                button.isEnabled = !ok
+                toast(
+                    when {
+                        ok -> "$displayName downloaded"
+                        error != null -> error
+                        else -> "$displayName failed"
+                    } ?: "Download failed"
+                )
             }
         }
+    }
+
+    /** A row with the extension text on the left and its own download button on the right. */
+    private fun pluginRow(
+        title: String,
+        subtitle: String?,
+        installed: Boolean,
+        onDownload: (Button) -> Unit,
+    ): View {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(16), dp(8), dp(12), dp(8))
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        texts.addView(TextView(this).apply {
+            text = title
+            textSize = 15f
+            setTextColor(color(com.google.android.material.R.attr.colorOnBackground))
+        })
+        if (!subtitle.isNullOrBlank()) texts.addView(TextView(this).apply {
+            text = subtitle
+            textSize = 12f
+            alpha = 0.7f
+            setTextColor(color(com.google.android.material.R.attr.colorOnBackground))
+        })
+        container.addView(texts, LinearLayout.LayoutParams(0, -2, 1f))
+
+        val action = Button(this).apply {
+            text = if (installed) "Downloaded" else "Download"
+            textSize = 12f
+            isEnabled = !installed
+            isAllCaps = false
+            setOnClickListener { if (isEnabled) onDownload(this) }
+        }
+        container.addView(action, LinearLayout.LayoutParams(-2, -2))
+        return container
     }
 
     // ------------------------------------------------------------------ export
