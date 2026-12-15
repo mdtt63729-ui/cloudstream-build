@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mobile_navigation"
+    app:startDestination="@id/navigation_settings_extensions">
+
+    <action
+        android:id="@+id/navigation_settings_extensions_to_navigation_settings_plugins"
+        app:destination="@id/navigation_settings_plugins"
+        app:enterAnim="@anim/enter_anim"
+        app:exitAnim="@anim/exit_anim"
+        app:popEnterAnim="@anim/enter_anim"
+        app:popExitAnim="@anim/exit_anim" />
+
+    <fragment
+        android:id="@+id/navigation_settings_extensions"
+        android:name="com.lagradost.cloudstream3.ui.settings.extensions.ExtensionsFragment"
+        android:label="@string/extensions"
+        tools:layout="@layout/fragment_extensions" />
+
+    <fragment
+        android:id="@+id/navigation_settings_plugins"
+        android:name="com.lagradost.cloudstream3.ui.settings.extensions.PluginsFragment"
+        android:label="@string/extensions"
+        app:enterAnim="@anim/enter_anim"
+        app:exitAnim="@anim/exit_anim"
+        app:popEnterAnim="@anim/enter_anim"
+        app:popExitAnim="@anim/exit_anim"
+        tools:layout="@layout/fragment_plugins" />
+
+    <fragment
+        android:id="@+id/navigation_export"
+        android:name="com.lagradost.cloudstream3.ui.settings.extensions.ExtensionExportFragment"
+        android:label="@string/export" />
+</navigation>
