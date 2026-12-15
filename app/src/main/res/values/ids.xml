@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="content" type="id" />
+    <item name="download_storage_appbar" type="id" />
+    <item name="global_to_navigation_results_phone" type="id" />
+    <item name="global_to_navigation_results_tv" type="id" />
+    <item name="global_to_navigation_settings_plugins" type="id" />
+    <item name="nav_rail_view" type="id" />
+    <item name="navigation_settings" type="id" />
+    <item name="toggle1" type="id" />
+</resources>
