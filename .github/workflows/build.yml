@@ -2,7 +2,7 @@ name: Build CS3 Extension Manager
 
 on:
   push:
-    branches: [ main, cs3-manager, cogo-compatible ]
+    branches: [ main, cs3-manager, cogo-compatible, mini ]
   workflow_dispatch:
 
 env:

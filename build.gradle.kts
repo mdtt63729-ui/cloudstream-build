@@ -7,6 +7,15 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.kotlin.serialization) apply false
-    alias(libs.plugins.compose.compiler) apply false
-    alias(libs.plugins.compose.multiplatform) apply false
+}
+
+// Annotation-only jars. They are not needed at runtime, but on-device builds fail the
+// whole dependency resolution when one of them is missing from the local Maven repo.
+subprojects {
+    configurations.all {
+        exclude(group = "com.google.errorprone", module = "error_prone_annotations")
+        exclude(group = "com.google.code.findbugs", module = "jsr305")
+        exclude(group = "org.checkerframework", module = "checker-qual")
+        exclude(group = "org.codehaus.mojo", module = "animal-sniffer-annotations")
+    }
 }

@@ -1,13 +1,11 @@
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
-import org.jetbrains.dokka.gradle.engine.parameters.KotlinPlatform
-import org.jetbrains.dokka.gradle.engine.parameters.VisibilityModifier
+import org.gradle.api.tasks.Optional
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.dokka)
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -17,10 +15,12 @@ abstract class GenerateGitHashTask : DefaultTask() {
 
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
+    @get:Optional
     abstract val headFile: RegularFileProperty
 
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
+    @get:Optional
     abstract val headsDir: DirectoryProperty
 
     @get:OutputDirectory
@@ -52,9 +52,13 @@ abstract class GenerateGitHashTask : DefaultTask() {
 
 val generateGitHash = tasks.register<GenerateGitHashTask>("generateGitHash") {
     val gitDir = layout.projectDirectory.dir("../.git")
+    val head = gitDir.file("HEAD").asFile
+    val heads = gitDir.dir("refs/heads").asFile
 
-    headFile.set(gitDir.file("HEAD"))
-    headsDir.set(gitDir.dir("refs/heads"))
+    // The project may be a plain source folder (no .git), for example when it is built
+    // on a phone. Only declare the inputs when they really exist.
+    if (head.exists()) headFile.set(gitDir.file("HEAD"))
+    if (heads.exists()) headsDir.set(gitDir.dir("refs/heads"))
 
     outputDir.set(layout.buildDirectory.dir("generated/git"))
 }
@@ -274,15 +278,11 @@ dependencies {
     implementation(libs.newpipeextractor) // For Trailers
     implementation(libs.juniversalchardet) // Subtitle Decoding
 
-    implementation(libs.overlappingpanels) // Gestures
-    implementation(libs.biometric) // Fingerprint Authentication
-    implementation(libs.qrcode.kotlin) // QR Code for PIN Auth on TV
 
     // Extensions & Other Libs
     implementation(libs.jsoup) // HTML Parser
     implementation(libs.ksoup) // HTML Parser
     implementation(libs.rhino) // Run JavaScript
-    implementation(libs.safefile) // To Prevent the URI File Fu*kery
     coreLibraryDesugaring(libs.desugar.jdk.libs.nio) // NIO Flavor Needed for NewPipeExtractor
     implementation(libs.conscrypt.android) // To Fix SSL Fu*kery on Android 9
     implementation(libs.jackson.module.kotlin) // JSON Parser
@@ -343,23 +343,3 @@ tasks.withType<KotlinJvmCompile> {
     }
 }
 
-dokka {
-    moduleName = "App"
-    dokkaSourceSets {
-        configureEach {
-            suppress = name != "prereleaseDebug"
-            analysisPlatform = KotlinPlatform.JVM
-            displayName = "JVM"
-            documentedVisibilities(
-                VisibilityModifier.Public,
-                VisibilityModifier.Protected
-            )
-
-            sourceLink {
-                localDirectory = file("..")
-                remoteUrl("https://github.com/recloudstream/cloudstream/tree/master")
-                remoteLineSuffix = "#L"
-            }
-        }
-    }
-}

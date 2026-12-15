@@ -49,6 +49,8 @@ kotlin {
             languageSettings {
                 optIn("com.lagradost.cloudstream3.InternalAPI")
                 optIn("com.lagradost.cloudstream3.Prerelease")
+                // kotlin.uuid is still experimental in Kotlin 2.3.21 (used by ExtractorApi)
+                optIn("kotlin.uuid.ExperimentalUuidApi")
             }
         }
 
