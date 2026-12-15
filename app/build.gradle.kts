@@ -103,7 +103,10 @@ android {
     compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.lagradost.cloudstream3"
+        // Standalone identity: the app no longer installs or updates as CloudStream.
+        // The Kotlin namespace stays com.lagradost.cloudstream3 because published
+        // .cs3 extensions link against those class names.
+        applicationId = "com.nekox.cs3manager"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = libs.versions.versionCode.get().toInt()

@@ -78,10 +78,35 @@ torrentserver, work-runtime-ktx, zipline, safefile, constraintlayout, kotlinx-io
   extension-facing library packages, reflection/serialization, Rhino/Jackson.
 - Packaging: JNI legacy packaging, duplicate licence/metadata files excluded.
 
-## 8. Verification status
-- Automated reference audit (`imports resolve to declared symbols`) clean across
-  app/shared/library.
-- APK build: **not built locally** (as requested). The project is pushed to GitHub and
-  built by the `Build CS3 Extension Manager` workflow (debug APK artifact).
-- On-device behaviour (SAF export, MediaStore Downloads, hash comparison) has **not**
-  been run on a device — it needs a phone.
+## 8. Build + verification results (GitHub Actions, no local build)
+
+Workflow `Build CS3 Extension Manager` (.github/workflows/build.yml), run
+`49494616900` on branch `cs3-manager`: **both jobs succeeded**.
+
+| Artefact | Size |
+|---|---|
+| `app-stable-release.apk` (R8 + resource shrinking, ARM ABIs, signed) | **16,906,409 bytes (16.12 MB)** |
+| `app-stable-debug.apk` (unminified) | 42,017,551 bytes (40.07 MB) |
+| Source ZIP | see delivery |
+
+Release build = minify + resource shrink, so this is the real "smallest practical" figure.
+
+### APK content checks (`apkanalyzer` on the release APK)
+| Package | Classes in APK |
+|---|---|
+| `androidx.media3` | 0 |
+| `coil3` | 0 |
+| `org.schabi` (NewPipe extractor) | 0 |
+| `com.google.android.gms.cast` | 0 |
+| `com.lagradost.player` | 0 |
+| `com.lagradost.cloudstream3.plugins` (runtime, kept) | 788 |
+
+Manifest components in the release APK: `MainActivity`, `PackageInstallerService`,
+`PackageInstallerStatusReceiver`, Compose `PreviewActivity` (from compose-ui-tooling),
+`ProfileInstallReceiver` (from the Compose baseline profile dependency).
+
+### Not verified (needs a phone)
+- Installing/launching the APK, adding a real repository, downloading a real `.cs3`,
+  exporting through SAF/MediaStore and comparing SHA-256 on the device.
+- Extension loading of a third-party `.cs3` (runtime class loading is unchanged, but
+  this was not executed here).
