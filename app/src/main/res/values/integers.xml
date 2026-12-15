@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Duration used by the dialog/window animations in values/styles.xml. -->
+    <integer name="config_navAnimTime">220</integer>
+</resources>
