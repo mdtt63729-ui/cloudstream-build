@@ -61,13 +61,10 @@ import com.lagradost.cloudstream3.mvvm.logError
 import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.cloudstream3.plugins.RepositoryManager
 import com.lagradost.cloudstream3.ui.settings.Globals
-import com.lagradost.cloudstream3.ui.settings.extensions.PluginsFragment
-import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
 import com.lagradost.cloudstream3.utils.Coroutines.main
 import com.lagradost.cloudstream3.utils.JsUnpacker.Companion.load
 import com.lagradost.cloudstream3.utils.UIHelper.navigate
-import com.lagradost.cloudstream4.AppSettings
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.Cache
@@ -134,37 +131,6 @@ object AppContextUtils {
         return list.toHashSet()
     }
 
-    fun Activity.addRepositoryDialog(
-        repositoryData: RepositoryData
-    ) {
-        val repos = RepositoryManager.getRepositories()
-
-        // navigate to newly added repository on pressing Open Repository
-        fun openAddedRepo() {
-            if (repos.isEmpty()) return
-            try {
-                navigate(
-                    R.id.global_to_navigation_settings_plugins,
-                    PluginsFragment.newInstance(repositoryData)
-                )
-            } catch (t: Throwable) {
-                // A missing navigation action must not take the app down.
-                logError(t)
-            }
-        }
-
-        runOnUiThread {
-            AlertDialog.Builder(this).apply {
-                setTitle(repositoryData.name)
-                setMessage(R.string.download_all_plugins_from_repo)
-                setPositiveButton(R.string.open_downloaded_repo) { _, _ ->
-                    openAddedRepo()
-                }
-                setNegativeButton(R.string.dismiss, null)
-                show().setDefaultFocus()
-            }
-        }
-    }
 
     fun Context.openBrowser(
         url: String,

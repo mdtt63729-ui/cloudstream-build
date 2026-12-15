@@ -9,8 +9,6 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.dokka)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.compose.multiplatform)
-    alias(libs.plugins.compose.compiler)
 }
 
 val javaTarget = JvmTarget.fromTarget(libs.versions.jvmTarget.get())
@@ -261,7 +259,6 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.fragment.ktx)
     implementation(libs.bundles.lifecycle)
-    implementation(libs.bundles.navigation)
     implementation(libs.kotlinx.collections.immutable)
     implementation(libs.kotlinx.serialization.json) // JSON Parser
 
@@ -300,20 +297,9 @@ dependencies {
     // Downloading & Networking
     implementation(libs.nicehttp) // HTTP Lib
 
-    // Compose runtime/UI only - the preview tooling is debug-only and must not ship.
-    implementation(libs.compose.foundation)
-    implementation(libs.compose.material3)
-    implementation(libs.compose.resources)
-    implementation(libs.compose.runtime)
-    implementation(libs.compose.ui)
-    implementation(libs.lifecycle.viewmodel.compose)
-    debugImplementation(libs.compose.ui.tooling)
-    implementation(libs.compose.ui.tooling.preview) // @Preview annotations are used in release sources
-    implementation(libs.activity.compose)
     implementation(libs.kotlinx.io.core) // Logcat parser
 
     implementation(project(":library"))
-    implementation(project(":shared"))
 }
 
 tasks.register<Jar>("androidSourcesJar") {

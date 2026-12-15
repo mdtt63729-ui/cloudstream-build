@@ -3,7 +3,6 @@ package com.lagradost.cloudstream3.plugins
 import android.content.Context
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.mvvm.logError
-import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 

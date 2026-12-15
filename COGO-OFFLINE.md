@@ -1,27 +1,47 @@
-# Building this project offline in Code on the Go (CoGo)
+# CS3 Manager Mini — Code on the Go notes
 
-## What is already prepared
-* Gradle wrapper pinned to **9.6.1** — the version CoGo ships.
-* AGP **9.3.1**, Kotlin **2.4.0**, JDK toolchain **21** — matching CoGo's toolchain.
-* No dependency that CoGo cannot resolve once its cache is warm (all media/player
-  libraries were removed).
-* CI proves the project builds a second time with `--offline` (see
-  `.github/workflows/build.yml`, step "Verify the build works with no network").
+## What this build is
+A total rewrite of the manager UI: **one activity, two tabs (Extensions / Export), plain
+Android views, no Compose, no `shared` module**. Everything else is the existing
+CloudStream extension runtime (repositories, `.cs3` download, plugin loading).
 
-## One-time online preparation (cannot be avoided)
-1. In CoGo's **SDK Manager**, install `platforms;android-37.0` (CoGo ships 36 by
-   default; Compose 1.12 refuses to compile against 36).
-2. Open the project with internet on and run one build:
-   `:app:assembleStableDebug`
-   This downloads every Gradle dependency into the Gradle cache.
+Working features:
+* add / list / remove CloudStream repositories (URL is parsed and verified before saving)
+* list the extensions of a repository (name, version, authors, description, download state)
+* download a `.cs3` and load it through the existing plugin runtime
+* list downloaded `.cs3` files, multi-select, export to Downloads or any SAF folder,
+  byte-for-byte copy verified with SHA-256, duplicate names never overwritten
 
-## After that, everything works offline
-* In CoGo, enable offline mode for Gradle, or pass `--offline`:
-  `:app:assembleStableDebug --offline`
-* No network is needed for subsequent builds; only changed sources are recompiled.
+## Toolchain (matches what Code on the Go ships)
+| Setting | Value |
+|---|---|
+| AGP | 9.3.1 |
+| Gradle | 9.6.1 |
+| Kotlin | 2.3.21 |
+| JDK toolchain | 21 |
+| compileSdk / targetSdk | 36 / 36 |
+| minSdk | 23 |
 
-## Notes
-* Use **debug** builds on the phone. A release build runs R8 over the whole app and
-  needs far more memory than a phone comfortably has.
-* CoGo needs roughly 1.5 GB free RAM minimum (4 GB recommended) and about 3.5 GB
-  of storage for its toolchain plus build output.
+Because Compose is gone, the project no longer needs Android platform 37 — CoGo's stock
+SDK 36 is enough.
+
+## Offline reality (read this)
+The project itself needs no changes for CoGo, but a **first build must have a network
+once**, for one reason only: the extension runtime depends on third-party libraries that
+CoGo does not bundle — `jackson`, `nicehttp`/`okhttp`, `ksoup`, `jsoup`, `rhino`, `ktor`,
+`conscrypt`. Gradle has to download them into its cache the first time.
+
+After that first sync everything builds offline:
+
+```
+:app:assembleStableDebug --offline
+```
+
+If you want a ZIP that builds with **zero network from the very first build**, those
+libraries have to be vendored into the project as a local Maven folder. Say the word and
+that variant can be produced.
+
+## On the phone
+* Use debug builds; a release build runs R8 over everything and needs more memory than a
+  phone comfortably has.
+* CoGo needs ~1.5 GB free RAM minimum (4 GB recommended) and ~3.5 GB storage.
