@@ -60,8 +60,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
-import androidx.navigation.NavOptions
-import androidx.navigation.fragment.NavHostFragment
 import androidx.preference.PreferenceManager
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.button.MaterialButton
@@ -239,26 +237,6 @@ object UIHelper {
         }
     }
 
-    fun Activity?.navigate(
-        navigationId: Int,
-        args: Bundle? = null,
-        navOptions: NavOptions? = null // To control nav graph & manage back stack
-    ) {
-        val tag = "NavComponent"
-        if (this is FragmentActivity) {
-            try {
-                runOnUiThread {
-                    // Navigate using navigation ID
-                    val navHostFragment =
-                        supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
-                    Log.i(tag, "Navigating to fragment: $navigationId")
-                    navHostFragment?.navController?.navigate(navigationId, args, navOptions)
-                }
-            } catch (t: Throwable) {
-                logError(t)
-            }
-        }
-    }
 
     // Open activities from an activity outside the nav graph
     fun Context.openActivity(activity: Class<*>, args: Bundle? = null, baseIntent: Intent? = null) {

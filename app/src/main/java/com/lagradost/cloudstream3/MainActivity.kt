@@ -153,7 +153,7 @@ class MainActivity : AppCompatActivity() {
     private fun buildUi(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(color(com.google.android.material.R.attr.colorBackground))
+            setBackgroundColor(color(android.R.attr.colorBackground))
         }
 
         root.addView(TextView(this).apply {
@@ -514,7 +514,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun requireValid(file: File) {
         val result = validateCs3(file)
-        require(result.isValid) { "${file.name} is not a valid .cs3 archive" }
+        require(result.valid) { "${file.name} is not a valid .cs3 archive" }
     }
 
     private fun copy(source: File, destination: Uri) {
