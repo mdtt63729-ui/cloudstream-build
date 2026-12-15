@@ -38,8 +38,11 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build debug APK
+      - name: Build debug APK (online, warms the dependency cache)
         run: ./gradlew :app:assembleStableDebug --stacktrace --no-daemon
+
+      - name: Verify the build works with no network (--offline)
+        run: ./gradlew :app:assembleStableDebug --offline --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
