@@ -16,6 +16,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -87,7 +88,7 @@ class ExtensionExportFragment : Fragment() {
         val context = requireContext()
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16))
+            setPadding(dp(16), dp(16), dp(16), dp(16))
             setBackgroundColor(attrColor(com.google.android.material.R.attr.colorSurface))
         }
 
@@ -126,7 +127,7 @@ class ExtensionExportFragment : Fragment() {
         root.addView(selectionRow)
 
         list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val scroll = ScrollView(context).apply { addView(list, ScrollView.LayoutParams(-1, -2)) }
+        val scroll = ScrollView(context).apply { addView(list, FrameLayout.LayoutParams(-1, -2)) }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         results = TextView(context).apply {
@@ -214,13 +215,13 @@ class ExtensionExportFragment : Fragment() {
                     append("  •  v").append(data.version)
                     append("  •  ").append(Formatter.formatShortFileSize(requireContext(), file.length()))
                     if (!health.isValid) {
-                        append("\n").append(healthText(health))
+                        append("\n⚠ ").append(healthText(health))
                     }
                 }
                 textSize = 12f
                 setTextColor(
                     if (health.isValid) attrColor(com.google.android.material.R.attr.colorOnSurfaceVariant)
-                    else attrColor(com.google.android.material.R.attr.colorError)
+                    else attrColor(com.google.android.material.R.attr.colorPrimary)
                 )
                 setPadding(dp(36), 0, 0, 0)
             }

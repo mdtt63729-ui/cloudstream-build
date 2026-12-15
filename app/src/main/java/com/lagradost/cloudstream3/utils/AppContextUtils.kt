@@ -130,47 +130,6 @@ object AppContextUtils {
     }
 
     /** Get channel ID by name */
-        context: Context,
-        card: DataStoreHelper.ResumeWatchingResult,
-        resumeWatching: DownloadObjects.ResumeWatching?
-    ): WatchNextProgram {
-        val isSeries = card.type?.isMovieType() == false
-        val title = if (isSeries) {
-            context.getNameFull(card.name, card.episode, card.season)
-        } else {
-            card.name
-        }
-
-        val builder = WatchNextProgram.Builder()
-            .setEpisodeTitle(title)
-            .setType(
-                if (isSeries) {
-                    TvContractCompat.WatchNextPrograms.TYPE_TV_EPISODE
-                } else TvContractCompat.WatchNextPrograms.TYPE_MOVIE
-            )
-            .setWatchNextType(TvContractCompat.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE)
-            .setTitle(title)
-            .setPosterArtUri(card.posterUrl?.toUri())
-            .setIntentUri((card.id?.let {
-                "$APP_STRING_RESUME_WATCHING://$it"
-            } ?: card.url).toUri())
-            .setInternalProviderId(card.url)
-            .setLastEngagementTimeUtcMillis(
-                resumeWatching?.updateTime ?: System.currentTimeMillis()
-            )
-
-        card.watchPos?.let {
-            builder.setDurationMillis(it.duration.toInt())
-            builder.setLastPlaybackPositionMillis(it.position.toInt())
-        }
-
-        if (isSeries)
-            card.episode?.let {
-                builder.setEpisodeNumber(it)
-            }
-
-        return builder.build()
-    }
 
     // https://stackoverflow.com/a/67441735/13746422
     fun ViewPager2.reduceDragSensitivity(f: Int = 4) {
@@ -223,42 +182,12 @@ object AppContextUtils {
      * Find the Watch Next program for given id.
      * Returns the first instance available.
      */
-            Pair<WatchNextProgram?, Long?> {
-        val COLUMN_WATCH_NEXT_ID_INDEX = 0
-//        val COLUMN_WATCH_NEXT_INTERNAL_PROVIDER_ID_INDEX = 1
-//        val COLUMN_WATCH_NEXT_COLUMN_BROWSABLE_INDEX = 2
-
-        val cursor = context.contentResolver.query(
-            TvContractCompat.WatchNextPrograms.CONTENT_URI,
-            WatchNextProgram.PROJECTION,
-            /* selection = */ null,
-            /* selectionArgs = */ null,
-            /* sortOrder = */ null
-        )
-        cursor?.use {
-            if (it.moveToFirst()) {
-                do {
-                    if (predicate(cursor)) {
-                        return fromCursor(cursor) to cursor.getLong(COLUMN_WATCH_NEXT_ID_INDEX)
-                    }
-                } while (it.moveToNext())
-            }
-        }
-        return null to null
-    }
 
     /**
      * Query the Watch Next list and find the program with given videoId.
      * Return null if not found.
      */
 
-        id: String,
-        context: Context
-    ): Pair<WatchNextProgram?, Long?> {
-        return findFirstWatchNextProgram(context) { cursor ->
-            (cursor.getString(cursor.getColumnIndex(COLUMN_INTERNAL_PROVIDER_ID)) == id)
-        }
-    }
 
     /** Prevents losing data when removing and adding simultaneously */
     private val continueWatchingLock = Mutex()
@@ -605,29 +534,6 @@ object AppContextUtils {
         (activity as FragmentActivity?)?.loadResult(url, apiName, name, startAction, startValue)
     }
 
-    fun FragmentActivity.loadResult(
-        url: String,
-        apiName: String,
-        name: String,
-        startAction: Int = 0,
-        startValue: Int = 0
-    ) {
-        try {
-            val settingsManager = PreferenceManager.getDefaultSharedPreferences(this)
-            Kitsu.isEnabled =
-                settingsManager.getBoolean(this.getString(R.string.show_kitsu_posters_key), true)
-        } catch (t: Throwable) {
-            logError(t)
-        }
-
-        this.runOnUiThread {
-            // viewModelStore.clear()
-            this.navigate(
-                getResultsId(),
-                ResultFragment.newInstance(url, apiName, name, startAction, startValue)
-            )
-        }
-    }
 
     fun loadSearchResult(
         card: SearchResponse,
@@ -637,20 +543,6 @@ object AppContextUtils {
         activity?.loadSearchResult(card, startAction, startValue)
     }
 
-    fun Activity?.loadSearchResult(
-        card: SearchResponse,
-        startAction: Int = 0,
-        startValue: Int? = null,
-    ) {
-        this?.runOnUiThread {
-            // viewModelStore.clear()
-            this.navigate(
-                getResultsId(),
-                ResultFragment.newInstance(card, startAction, startValue)
-            )
-        }
-        //(this as? AppCompatActivity?)?.loadResult(card.url, card.apiName, startAction, startValue)
-    }
 
     fun Activity.requestLocalAudioFocus(focusRequest: AudioFocusRequest?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -720,6 +612,16 @@ object AppContextUtils {
     }
 
 
+    private fun Activity?.cacheClass(clazz: String?) {
+        clazz?.let { c ->
+            this?.cacheDir?.let {
+                Cache(
+                    directory = File(it, c.toClassDir()),
+                    maxSize = 20L * 1024L * 1024L // 20 MiB
+                )
+            }
+        }
+    }
 
     fun Context.isAppInstalled(uri: String): Boolean {
         val pm = Wrappers.packageManager(this)
