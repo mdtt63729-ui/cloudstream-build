@@ -62,6 +62,9 @@ class ExtensionsFragment : BaseFragment<FragmentExtensionsBinding>(
     override fun onResume() {
         super.onResume()
         afterRepositoryLoadedEvent += ::reloadRepositories
+        // Always re-read the stored repositories when the screen becomes visible, so a
+        // repository that was added (or restored after a restart) is never missing here.
+        reloadRepositories()
     }
 
     override fun onStop() {

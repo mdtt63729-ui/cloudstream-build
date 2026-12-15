@@ -6,6 +6,14 @@
     app:startDestination="@id/navigation_settings_extensions">
 
     <action
+        android:id="@+id/global_to_navigation_settings_plugins"
+        app:destination="@id/navigation_settings_plugins"
+        app:enterAnim="@anim/enter_anim"
+        app:exitAnim="@anim/exit_anim"
+        app:popEnterAnim="@anim/enter_anim"
+        app:popExitAnim="@anim/exit_anim" />
+
+    <action
         android:id="@+id/navigation_settings_extensions_to_navigation_settings_plugins"
         app:destination="@id/navigation_settings_plugins"
         app:enterAnim="@anim/enter_anim"

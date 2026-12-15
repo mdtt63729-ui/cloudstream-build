@@ -141,13 +141,15 @@ object AppContextUtils {
 
         // navigate to newly added repository on pressing Open Repository
         fun openAddedRepo() {
-            if (repos.isNotEmpty()) {
+            if (repos.isEmpty()) return
+            try {
                 navigate(
                     R.id.global_to_navigation_settings_plugins,
-                    PluginsFragment.newInstance(
-                        repositoryData,
-                    )
+                    PluginsFragment.newInstance(repositoryData)
                 )
+            } catch (t: Throwable) {
+                // A missing navigation action must not take the app down.
+                logError(t)
             }
         }
 

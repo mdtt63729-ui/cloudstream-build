@@ -257,6 +257,14 @@ object RepositoryManager {
                 currentRepos[index] = repository
             }
             setKey(REPOSITORIES_KEY, currentRepos)
+
+            // Read back: if the value did not persist, adding a repository would look
+            // successful while the list stays empty. Fail loudly instead.
+            val stored = getRepositories()
+            if (stored.none { it.url == repository.url }) {
+                logError(IllegalStateException("Repository ${repository.url} was not persisted"))
+                throw IllegalStateException("Could not save the repository")
+            }
         }
     }
 
