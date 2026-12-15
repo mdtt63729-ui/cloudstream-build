@@ -2,7 +2,7 @@ name: Build CS3 Extension Manager
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, cs3-manager ]
   workflow_dispatch:
 
 jobs:
