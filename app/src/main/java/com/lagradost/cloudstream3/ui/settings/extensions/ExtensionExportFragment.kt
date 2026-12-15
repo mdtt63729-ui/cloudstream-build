@@ -221,7 +221,7 @@ class ExtensionExportFragment : Fragment() {
                 textSize = 12f
                 setTextColor(
                     if (health.isValid) attrColor(com.google.android.material.R.attr.colorOnSurfaceVariant)
-                    else attrColor(com.google.android.material.R.attr.colorPrimary)
+                    else attrColor(androidx.appcompat.R.attr.colorPrimary)
                 )
                 setPadding(dp(36), 0, 0, 0)
             }
