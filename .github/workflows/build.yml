@@ -5,37 +5,41 @@ on:
     branches: [ main, cs3-manager ]
   workflow_dispatch:
 
+env:
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_HOME: /usr/local/lib/android/sdk
+
 jobs:
   debug-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up JDK 21 (Gradle runtime)
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up JDK 17 (Gradle toolchain)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-      - name: Install SDK packages
+      - name: Install Android SDK packages
         run: |
-          sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" || \
-          sdkmanager --install "platforms;android-37" "build-tools;37.0.0" "platform-tools"
+          SDKMANAGER=$(ls -d $ANDROID_SDK_ROOT/cmdline-tools/*/bin/sdkmanager | tail -1)
+          echo "Using $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          yes | "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" || \
+          yes | "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0" "platform-tools"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleStableDebug --stacktrace
+        run: ./gradlew :app:assembleStableDebug --stacktrace --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
@@ -45,5 +49,4 @@ jobs:
           if-no-files-found: error
 
       - name: Report APK size
-        run: |
-          ls -l app/build/outputs/apk/stable/debug/
+        run: ls -l app/build/outputs/apk/stable/debug/
