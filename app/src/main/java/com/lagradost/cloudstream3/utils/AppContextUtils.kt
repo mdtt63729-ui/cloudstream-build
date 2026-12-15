@@ -188,7 +188,7 @@ object AppContextUtils {
             } else this.startActivity(intent)
         } catch (e: Exception) {
             logError(e)
-            CommonActivity.showToast("Could not open a browser for this link", Toast.LENGTH_LONG)
+            showToast("Could not open a browser for this link", Toast.LENGTH_LONG)
         }
     }
 
