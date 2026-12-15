@@ -308,7 +308,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.lifecycle.viewmodel.compose)
     debugImplementation(libs.compose.ui.tooling)
-    debugImplementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.ui.tooling.preview) // @Preview annotations are used in release sources
     implementation(libs.activity.compose)
     implementation(libs.kotlinx.io.core) // Logcat parser
 
