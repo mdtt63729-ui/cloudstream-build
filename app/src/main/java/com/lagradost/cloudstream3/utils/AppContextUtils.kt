@@ -63,7 +63,6 @@ import com.lagradost.cloudstream3.ui.settings.Globals
 import com.lagradost.cloudstream3.utils.Coroutines.ioSafe
 import com.lagradost.cloudstream3.utils.Coroutines.main
 import com.lagradost.cloudstream3.utils.JsUnpacker.Companion.load
-import com.lagradost.cloudstream3.utils.UIHelper.navigate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.Cache
