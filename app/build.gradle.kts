@@ -205,6 +205,12 @@ android {
         }
     }
 
+    androidResources {
+        // Ship only the languages the manager is actually used in; the upstream build
+        // carries 65 translated locales which is the biggest part of resources.arsc.
+        localeFilters += listOf("en", "bn", "hi")
+    }
+
     lint {
         checkReleaseBuilds = false
     }
@@ -294,7 +300,15 @@ dependencies {
     // Downloading & Networking
     implementation(libs.nicehttp) // HTTP Lib
 
-    implementation(libs.bundles.compose)
+    // Compose runtime/UI only - the preview tooling is debug-only and must not ship.
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.resources)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+    implementation(libs.lifecycle.viewmodel.compose)
+    debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.tooling.preview)
     implementation(libs.activity.compose)
     implementation(libs.kotlinx.io.core) // Logcat parser
 
