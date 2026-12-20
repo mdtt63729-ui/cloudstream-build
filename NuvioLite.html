@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>NuvioLite — প্লাগইন হোম</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b0d12; --bg2:#11141c; --card:#171b25; --card2:#1e2331;
+  --line:#252b3a; --txt:#eef1f7; --dim:#98a0b3; --dim2:#6b7488;
+  --acc:#8b5cf6; --acc2:#22d3ee; --ok:#34d399; --bad:#f87171; --warn:#fbbf24;
+}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;
+  font-size:15px;line-height:1.45}
+body{padding-bottom:76px;overscroll-behavior-y:contain}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+a{color:var(--acc2);text-decoration:none}
+.hidden{display:none!important}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;background:rgba(11,13,18,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.2px;font-size:17px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));
+  box-shadow:0 0 12px var(--acc)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.chip{font-size:11.5px;color:var(--dim);border:1px solid var(--line);background:var(--card);
+  padding:5px 10px;border-radius:999px;white-space:nowrap}
+.btn-test{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+  padding:8px 13px;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,var(--acc),#6d28d9);box-shadow:0 4px 16px rgba(139,92,246,.35)}
+.btn-test:active{transform:scale(.97)}
+.btn-test .pulse{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9}
+
+/* ---------- layout ---------- */
+.wrap{padding:0 0 10px}
+.section{padding:16px 14px 4px}
+.section h2{margin:0 0 10px;font-size:16px}
+.sub{color:var(--dim);font-size:12.5px;margin:-4px 0 12px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;margin:0 0 4px;height:270px;overflow:hidden;background:var(--card)}
+.hero img.bd{width:100%;height:100%;object-fit:cover;opacity:.75}
+.hero .fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,13,18,.15) 0%,rgba(11,13,18,.55) 52%,var(--bg) 100%)}
+.hero .fade2{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,13,18,.85),transparent 70%)}
+.hero .meta{position:absolute;left:14px;right:14px;bottom:12px}
+.hero .kicker{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc2);font-weight:700;margin-bottom:6px}
+.hero h1{margin:0 0 6px;font-size:23px;line-height:1.2;font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#cbd2e0;margin-bottom:8px}
+.hero .facts span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  padding:2px 8px;border-radius:6px}
+.hero .ov{font-size:12.5px;color:#c3cad8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px}
+.hero .btns{display:flex;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--acc),#6d28d9);color:#fff;font-weight:700;
+  padding:9px 16px;border-radius:10px;font-size:13px}
+.btn-ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  padding:9px 16px;border-radius:10px;font-size:13px;font-weight:600}
+
+/* ---------- rows ---------- */
+.row{margin:14px 0 6px}
+.row .rhead{display:flex;align-items:center;gap:8px;padding:0 14px 8px}
+.row .rhead h3{margin:0;font-size:14.5px;font-weight:700}
+.row .rhead .src{font-size:10.5px;color:var(--dim2);border:1px solid var(--line);padding:2px 7px;border-radius:999px;margin-left:auto;white-space:nowrap}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:2px 14px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.card-th{flex:0 0 auto;width:104px;scroll-snap-align:start}
+.card-th .ph{position:relative;width:104px;height:156px;border-radius:11px;overflow:hidden;background:var(--card2);border:1px solid var(--line)}
+.card-th .ph img{width:100%;height:100%;object-fit:cover}
+.card-th .ph .rate{position:absolute;left:5px;top:5px;font-size:10px;font-weight:700;background:rgba(0,0,0,.66);color:#ffd479;padding:1px 5px;border-radius:5px}
+.card-th .ph .lang{position:absolute;right:5px;bottom:5px;font-size:9.5px;background:rgba(0,0,0,.7);color:#dbe2ef;padding:1px 5px;border-radius:5px;text-transform:uppercase}
+.card-th .nm{margin-top:6px;font-size:11.5px;color:#d7dce7;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-th .yr{font-size:10.5px;color:var(--dim2)}
+
+/* skeleton */
+.sk{background:linear-gradient(90deg,#171b25 25%,#212736 50%,#171b25 75%);background-size:200% 100%;
+  animation:sh 1.2s infinite;border-radius:11px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ---------- details ---------- */
+.dback{position:sticky;top:0;z-index:55;padding:9px 12px;background:rgba(11,13,18,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dback button{font-size:13px;color:var(--dim);font-weight:600}
+.dhero{position:relative;height:230px;overflow:hidden;background:var(--card)}
+.dhero img{width:100%;height:100%;object-fit:cover;opacity:.8}
+.dhero .fade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 10%,rgba(11,13,18,.7) 60%,var(--bg) 100%)}
+.dbody{padding:0 14px}
+.dbody h1{margin:8px 0 6px;font-size:21px;line-height:1.25}
+.dmeta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px;font-size:11.5px;color:#c8cfdd}
+.dmeta span{border:1px solid var(--line);background:var(--card);padding:2px 8px;border-radius:6px}
+.dmeta .g{border-color:rgba(139,92,246,.4);color:#c4b5fd}
+.dov{font-size:13.5px;color:#c2c9d8;margin:0 0 14px}
+.cast{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.cast::-webkit-scrollbar{display:none}
+.cast .c{flex:0 0 auto;width:74px;text-align:center}
+.cast .c img{width:74px;height:74px;border-radius:50%;object-fit:cover;background:var(--card2);border:1px solid var(--line)}
+.cast .c .n{font-size:10.5px;color:var(--dim);margin-top:5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* sources */
+.srcbox{border:1px solid var(--line);background:var(--card);border-radius:12px;margin:0 0 12px;overflow:hidden}
+.srcbox .srow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.srcbox .srow:last-child{border-bottom:0}
+.srcbox .sname{font-size:12.5px;font-weight:600}
+.srcbox .sdet{font-size:11px;color:var(--dim2)}
+.srcbox .sp{display:flex;flex-direction:column;min-width:0;flex:1}
+.srcbox .badge-ms{font-size:10.5px;color:var(--ok);border:1px solid rgba(52,211,153,.35);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.srcbox .badge-ms.bad{color:var(--bad);border-color:rgba(248,113,113,.35)}
+.srcbox .badge-ms.run{color:var(--warn);border-color:rgba(251,191,36,.35)}
+.linkrow{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12px}
+.linkrow .q{font-size:10px;color:#c4b5fd;border:1px solid rgba(139,92,246,.4);padding:1px 6px;border-radius:5px;white-space:nowrap}
+.linkrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5dae6}
+.mini{font-size:11px;color:var(--acc2);border:1px solid rgba(34,211,238,.3);padding:3px 9px;border-radius:8px;white-space:nowrap}
+
+/* ---------- settings ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 12px}
+.card h3{margin:0 0 4px;font-size:14px}
+.card .desc{font-size:11.5px;color:var(--dim2);margin:0 0 10px}
+.capsule{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:999px;padding:5px 5px 5px 14px}
+.capsule input{flex:1;background:none;border:0;outline:none;font-size:12.5px;min-width:0}
+.capsule textarea{flex:1;background:none;border:0;outline:none;font-size:12px;min-width:0;resize:vertical;height:92px;font-family:ui-monospace,Menlo,monospace}
+.capsule button{background:linear-gradient(135deg,var(--acc),#6d28d9);color:#fff;font-weight:700;font-size:12px;
+  padding:8px 15px;border-radius:999px;white-space:nowrap}
+.capsule.area{border-radius:14px;align-items:flex-start}
+.tiny{font-size:10.5px;color:var(--dim2)}
+.status{font-size:12px;margin-top:9px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg2)}
+.status.ok{border-color:rgba(52,211,153,.4);color:#a7f3d0}
+.status.bad{border-color:rgba(248,113,113,.4);color:#fecaca}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;padding:7px 10px;border-radius:999px;font-size:12px;color:var(--dim);font-weight:600}
+.seg button.on{background:var(--acc);color:#fff}
+
+/* provider rows */
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:12px;padding:9px 10px}
+.prow.child{margin-left:16px;background:#151924;border-style:dashed}
+.prow .arw{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:6px;
+  background:var(--card2);color:var(--dim);font-size:11px;transition:transform .15s}
+.prow .arw.open{transform:rotate(90deg);background:rgba(139,92,246,.22);color:#c4b5fd}
+.prow .arw.ghost{background:transparent;color:transparent}
+.prow .lg{width:24px;height:24px;flex:0 0 24px;border-radius:7px;object-fit:cover;background:var(--card2)}
+.prow .pi{flex:1;min-width:0}
+.prow .pn{font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pd{font-size:10.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .cnt{font-size:10px;font-weight:700;color:#c4b5fd;background:rgba(139,92,246,.16);
+  border:1px solid rgba(139,92,246,.35);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.prow .tst{font-size:9.5px;padding:1px 5px;border-radius:999px;border:1px solid var(--line);color:var(--dim2);white-space:nowrap;margin-left:3px}
+.prow .tst.ok{color:var(--ok);border-color:rgba(52,211,153,.4)}
+.prow .tst.bad{color:var(--bad);border-color:rgba(248,113,113,.4)}
+.sw{position:relative;width:40px;height:23px;flex:0 0 40px;border-radius:999px;background:#2b3245;transition:background .16s}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#8b93a7;transition:.16s}
+.sw input:checked + i{left:20px;background:#fff}
+.sw.on{background:linear-gradient(135deg,var(--acc),#6d28d9)}
+
+/* test sheet */
+.sheet{position:fixed;inset:0;z-index:200;background:rgba(5,7,11,.72);display:flex;align-items:flex-end}
+.sheet .inner{width:100%;max-height:88vh;background:var(--bg2);border-top-left-radius:18px;border-top-right-radius:18px;
+  border-top:1px solid var(--line);display:flex;flex-direction:column}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.sheet .sh h3{margin:0;font-size:15px}
+.sheet .sh .x{margin-left:auto;font-size:13px;color:var(--dim);padding:6px 10px;border:1px solid var(--line);border-radius:9px}
+.tstat{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;font-size:11.5px;color:var(--dim);
+  border-bottom:1px solid var(--line);background:var(--card)}
+.tstat b{color:var(--txt)}
+.tlist{overflow-y:auto;padding:8px 10px 24px}
+.trow{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;border:1px solid transparent}
+.trow + .trow{border-top:1px solid var(--line)}
+.trow .tn{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow .tn .sb{font-size:10px;color:var(--dim2);margin-left:6px}
+.trow .tv{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--dim)}
+.trow.ok .tv{color:var(--ok)}
+.trow.bad .tv{color:var(--bad)}
+.trow.run .tv{color:var(--warn)}
+.trow .err{font-size:10.5px;color:#fecaca;margin-top:2px;white-space:normal}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:300;
+  background:#1f2637;border:1px solid var(--line);color:var(--txt);font-size:12.5px;
+  padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+
+/* tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;gap:6px;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(11,13,18,.94);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;
+  font-size:10.5px;color:var(--dim2);font-weight:600;border-radius:10px}
+.tabbar .tab .ic{font-size:15px;line-height:1}
+.tabbar .tab.on{color:var(--txt);background:var(--card)}
+.footer{padding:18px 14px 26px;text-align:center;font-size:10.5px;color:var(--dim2)}
+.empty{padding:30px 18px;text-align:center;color:var(--dim)}
+.empty .big{font-size:32px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span>NuvioLite</div>
+  <div class="top-actions">
+    <span class="chip" id="regionChip">ভারত</span>
+    <button class="btn-test" data-act="testall"><span class="pulse"></span>Test All</button>
+  </div>
+</header>
+
+<main id="view"><div class="section"><div class="sk" style="height:270px"></div></div></main>
+
+<nav class="tabbar">
+  <button class="tab on" data-act="tab" data-tab="home"><span class="ic">⌂</span>হোম</button>
+  <button class="tab" data-act="tab" data-tab="settings"><span class="ic">⚙</span>সেটিংস</button>
+</nav>
+
+<div id="sheetHost"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   NuvioLite — single-file plugin/extensions front-end
+   Nuvio JS manifest (scrapers) + Stremio addon manifest
+   ============================================================ */
+const BUILD = "v1.0.1 · 2026-12-20";
+const LS_KEY = "nuviolite.v1";
+const DEFAULT_TMDB_KEY = "439c478a771f35c05022f9feabcca01c";
+const CHEERIO_URL = "https://cdn.jsdelivr.net/npm/cheerio@1.0.0-rc.12/dist/browser/cheerio.min.js";
+const INDIC = ["hi","ta","te","ml","kn","mr","bn","pa","gu","or","as","ur"];
+const LANG_LABEL = {hi:"হিন্দি",ta:"তামিল",te:"তেলুগু",ml:"মালয়ালাম",kn:"কন্নড়",mr:"মারাঠি",
+  bn:"বাংলা",pa:"পাঞ্জাবি",gu:"গুজরাটি",en:"ইংরেজি",ar:"আরবি",tr:"তুর্কি",es:"স্পেনিশ"};
+
+/* ---------------- tiny dom helpers ---------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtMs = (ms) => (ms == null ? "—" : ms < 1000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(2) + " s");
+const clamp = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + "…" : s || "");
+let toastT = null;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), 2600);
+}
+
+/* ---------------- state ---------------- */
+function defaults() {
+  return {
+    settings: { regionMode: "india", testMode: "quick", tmdbKey: DEFAULT_TMDB_KEY, sampleId: 20453 },
+    repos: [], providers: [], addons: [], tests: {}
+  };
+}
+let state = defaults();
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+function load() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    state = Object.assign(defaults(), p);
+    state.settings = Object.assign(defaults().settings, p.settings || {});
+    if (!Array.isArray(state.providers)) state.providers = [];
+    if (!Array.isArray(state.addons)) state.addons = [];
+    if (!Array.isArray(state.repos)) state.repos = [];
+    if (!state.tests || typeof state.tests !== "object") state.tests = {};
+  } catch (e) { state = defaults(); }
+}
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+/* ---------------- network ---------------- */
+async function fetchText(url, opts) {
+  opts = opts || {};
+  const t0 = performance.now();
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), opts.timeout || 15000);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal, headers: opts.headers || {}, cache: "no-store" });
+    const text = await r.text();
+    return { ok: r.ok, status: r.status, text: text, ms: performance.now() - t0,
+      error: r.ok ? null : "HTTP " + r.status };
+  } catch (e) {
+    const ab = e && e.name === "AbortError";
+    return { ok: false, status: 0, text: "", ms: performance.now() - t0,
+      error: ab ? "টাইমআউট" : "নেটওয়ার্ক / CORS ব্লক", detail: String((e && e.message) || e) };
+  } finally { clearTimeout(to); }
+}
+async function fetchJSON(url, opts) {
+  const r = await fetchText(url, opts);
+  if (!r.ok) return r;
+  try { r.data = JSON.parse(r.text); } catch (e) { r.ok = false; r.error = "JSON পার্স হয়নি (HTTP " + r.status + ")"; }
+  return r;
+}
+
+/* ---------------- manifest parsing / install ---------------- */
+function normalizeUrl(s) {
+  s = String(s || "").trim();
+  if (!s) return null;
+  if (!/^https?:\/\//i.test(s)) s = "https://" + s;
+  try { const u = new URL(s); if (!/\.json(\?|$)/i.test(u.pathname + u.search)) {
+    u.pathname = u.pathname.replace(/\/?$/, "/") + "manifest.json"; } return u.toString(); }
+  catch (e) { return null; }
+}
+const dirOf = (url) => url.replace(/[?#].*$/, "").replace(/[^/]*$/, "");
+const stripManifest = (url) => url.replace(/\/manifest\.json(\?.*)?$/i, "").replace(/\/$/, "");
+
+function detectKind(d) {
+  if (!d) return null;
+  const arr = Array.isArray(d) ? d : null;
+  if (d.scrapers || d.providers || d.subPlugins || (arr && arr.some(x => x && (x.filename || x.id)))) return "nuvio";
+  if (d.resources || d.catalogs || d.idPrefixes || d.types) return "stremio";
+  return null;
+}
+const childList = (e) => {
+  const c = e.plugins || e.providers || e.subPlugins || e.children || e.subProviders;
+  return Array.isArray(c) && c.length ? c : null;
+};
+function resolveFile(fn, base) {
+  if (!fn) return null;
+  if (/^https?:\/\//i.test(fn)) return fn;
+  if (!base) return null;
+  try { return new URL(fn, base).toString(); } catch (e) { return null; }
+}
+function langsOf(e) {
+  const l = e.contentLanguage || e.languages || e.language || [];
+  return (Array.isArray(l) ? l : [l]).filter(Boolean).map(x => String(x).toLowerCase().slice(0, 2));
+}
+
+async function installRepo(input) {
+  const raw = String(input || "").trim();
+  if (!raw) return { ok: false, error: "URL বা JSON দিন" };
+  let data = null, base = null, url = null;
+  if (/^[[{]/.test(raw)) {
+    try { data = JSON.parse(raw); } catch (e) { return { ok: false, error: "JSON ভুল: " + e.message }; }
+  } else {
+    url = normalizeUrl(raw);
+    if (!url) return { ok: false, error: "URL বোঝা যায়নি" };
+    const r = await fetchJSON(url);
+    if (!r.ok) return { ok: false, error: r.error + (r.detail ? " · " + r.detail : ""), ms: r.ms };
+    data = r.data; base = url;
+  }
+  const kind = detectKind(data);
+  if (!kind) return { ok: false, error: "এই ম্যানিফেস্টে Nuvio scrapers বা Stremio addon কিছুই নেই" };
+
+  const repoId = "r" + uid();
+  const repoName = (data && data.name) || (url ? new URL(url).hostname : "Pasted JSON");
+  state.repos.push({ id: repoId, name: repoName, url: url, kind: kind, at: Date.now() });
+
+  let added = 0, groups = 0, children = 0;
+
+  if (kind === "nuvio") {
+    const list = data.scrapers || data.providers || data.subPlugins || (Array.isArray(data) ? data : []);
+    const baseDir = base ? dirOf(base) : null;
+    for (const e of list) {
+      if (!e || (!e.id && !e.name)) continue;
+      const pid = String(e.id || e.name);
+      const key = repoId + ":" + pid;
+      const kids = childList(e);
+      const parent = {
+        key: key, repoId: repoId, repoName: repoName, id: pid, name: e.name || pid,
+        description: e.description || "", version: e.version || "", author: e.author || "",
+        logo: e.logo || "", langs: langsOf(e), types: e.supportedTypes || e.types || [],
+        formats: e.formats || [], group: !!kids, parentKey: null,
+        fileUrl: resolveFile(e.filename, baseDir), filename: e.filename || "", enabled: e.enabled !== false
+      };
+      state.providers.push(parent); added++;
+      if (kids) {
+        groups++;
+        for (const k of kids) {
+          if (!k) continue;
+          const kid = String(k.id || k.name || ("sub" + children));
+          state.providers.push({
+            key: key + "/" + kid, repoId: repoId, repoName: repoName, id: kid,
+            name: k.name || kid, description: k.description || "", version: k.version || e.version || "",
+            author: k.author || e.author || "", logo: k.logo || "", langs: langsOf(k).length ? langsOf(k) : langsOf(e),
+            types: k.supportedTypes || k.types || [], formats: k.formats || [],
+            group: false, parentKey: key,
+            fileUrl: resolveFile(k.filename || e.filename, baseDir), filename: k.filename || e.filename || "",
+            enabled: k.enabled !== false
+          });
+          children++;
+        }
+      }
+    }
+  } else {
+    const addon = {
+      key: repoId, repoId: repoId, name: repoName, baseUrl: base ? stripManifest(base) : null,
+      manifest: data, enabled: true, logo: data.logo || "",
+      catalogs: Array.isArray(data.catalogs) ? data.catalogs : [],
+      langs: langsOf(data)
+    };
+    state.addons.push(addon); added++;
+  }
+
+  save();
+  return { ok: true, kind: kind, repo: repoName, added: added, groups: groups, children: children,
+    note: kind === "stremio" && !base ? "JSON হিসেবে যোগ হলো, কিন্তু ক্যাটালগ আনতে URL দরকার" : "" };
+}
+
+/* ---------------- provider worker (sandbox) ---------------- */
+const WORKER_SRC = [
+  "self.onmessage = async function(ev){",
+  "  var d = ev.data || {}; var t0 = performance.now();",
+  "  function done(o){ o.type='done'; o.ms = performance.now()-t0; self.postMessage(o); }",
+  "  function fail(m){ self.postMessage({type:'error', ms: performance.now()-t0, error: String(m)}); }",
+  "  var module = {exports:{}}; var exports = module.exports;",
+  "  var code = String(d.code || '');",
+  "  if (d.cheerioUrl && /cheerio|\\$\\s*\\(/.test(code)) {",
+  "    try { importScripts(d.cheerioUrl); self.$ = self.cheerio; } catch(e) { self.__cheerioErr = String(e && e.message || e); }",
+  "  }",
+  "  if (typeof self.$ !== 'function') { self.$ = function(){ throw new Error('cheerio লোড হয়নি — DOM পার্সার ছাড়া এই প্রোভাইডার চলবে না'); }; }",
+  "  var fn = null;",
+  "  try {",
+  "    var factory = new Function('module','exports','self','globalThis','$','cheerio',",
+  "      code + '\\n;return (typeof getStreams===\"function\")?getStreams:((module.exports&&(module.exports.getStreams||module.exports.getSources||module.exports.scrape))||null);');",
+  "    fn = factory(module, exports, self, self, self.$, self.cheerio);",
+  "  } catch(e) { return fail('কোড লোড হয়নি: ' + (e && e.message || e)); }",
+  "  if (typeof fn !== 'function') { return fail('getStreams ফাংশন পাওয়া যায়নি'); }",
+  "  if (d.mode !== 'deep') { return done({ok:true, hasFn:true, note:'লোড হয়েছে'}); }",
+  "  try {",
+  "    var res = await fn(d.args.tmdbId, d.args.type, d.args.season, d.args.episode);",
+  "    var list = Array.isArray(res) ? res : ((res && (res.sources || res.streams || res.links)) || []);",
+  "    done({ok:true, hasFn:true, count: list.length, sources: list.slice(0, 40)});",
+  "  } catch(e) { fail('getStreams ব্যর্থ: ' + (e && e.message || e)); }",
+  "};"
+].join("\n");
+
+let _workerUrl = null;
+function workerUrl() {
+  if (!_workerUrl) _workerUrl = URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" }));
+  return _workerUrl;
+}
+/* file:// এ Chrome blob-worker ব্লক করে — তখন main thread fallback */
+function runInline(code, mode, args, timeoutMs) {
+  const t0 = performance.now();
+  const module_ = { exports: {} };
+  const exports_ = module_.exports;
+  const dollarStub = function () { throw new Error("cheerio লোড হয়নি (inline মোড) — DOM পার্সার ছাড়া চলবে না"); };
+  let fn = null;
+  try {
+    const factory = new Function("module", "exports", "self", "globalThis", "$", "cheerio",
+      code + '\n;return (typeof getStreams==="function")?getStreams:((module.exports&&(module.exports.getStreams||module.exports.getSources||module.exports.scrape))||null);');
+    fn = factory(module_, exports_, window, window, dollarStub, undefined);
+  } catch (e) { return Promise.resolve({ ok: false, error: "কোড লোড হয়নি: " + ((e && e.message) || e), ms: performance.now() - t0 }); }
+  if (typeof fn !== "function") return Promise.resolve({ ok: false, error: "getStreams ফাংশন পাওয়া যায়নি", ms: performance.now() - t0 });
+  if (mode !== "deep") return Promise.resolve({ ok: true, ms: performance.now() - t0, note: "লোড হয়েছে (inline)" });
+  const work = Promise.resolve()
+    .then(() => fn(args.tmdbId, args.type, args.season, args.episode))
+    .then(res => {
+      const list = Array.isArray(res) ? res : ((res && (res.sources || res.streams || res.links)) || []);
+      return { ok: true, ms: performance.now() - t0, count: list.length, sources: list.slice(0, 40) };
+    })
+    .catch(e => ({ ok: false, ms: performance.now() - t0, error: "getStreams ব্যর্থ: " + ((e && e.message) || e) }));
+  return Promise.race([work, new Promise(r => setTimeout(() => r({ ok: false, error: "টাইমআউট (inline)", ms: performance.now() - t0 }), timeoutMs))]);
+}
+let workersOK = (typeof Worker === "function");
+
+function runInWorker(code, mode, args, timeoutMs) {
+  if (!workersOK) return runInline(code, mode, args, timeoutMs);
+  return new Promise(resolve => {
+    let w, settled = false, to;
+    const t0 = performance.now();
+    const fin = (r) => {
+      if (settled) return; settled = true;
+      clearTimeout(to);
+      try { w.terminate(); } catch (e) {}
+      resolve(Object.assign({ ms: performance.now() - t0 }, r));
+    };
+    try { w = new Worker(workerUrl()); }
+    catch (e) { workersOK = false; return resolve(runInline(code, mode, args, timeoutMs)); }
+    to = setTimeout(() => fin({ ok: false, error: "টাইমআউট (" + Math.round(timeoutMs / 1000) + "s)" }), timeoutMs);
+    w.onmessage = (ev) => {
+      const d = ev.data || {};
+      if (d.type === "done") fin({ ok: true, ms: d.ms, count: d.count, sources: d.sources, note: d.note });
+      else if (d.type === "error") fin({ ok: false, ms: d.ms, error: d.error });
+    };
+    w.onerror = (e) => {
+      if (!settled) { settled = true; clearTimeout(to); try { w.terminate(); } catch (x) {}
+        workersOK = false; return resolve(runInline(code, mode, args, timeoutMs)); }
+    };
+    w.postMessage({ code: code, mode: mode, args: args || {}, cheerioUrl: CHEERIO_URL });
+  });
+}
+
+/* ---------------- tests ---------------- */
+async function testProvider(p, mode) {
+  if (!p.fileUrl) return { ok: false, ms: 0, error: "ফাইল URL নেই — ম্যানিফেস্ট URL দিয়ে রিপো যোগ করুন" };
+  const r = await fetchText(p.fileUrl, { timeout: 15000 });
+  if (!r.ok) return { ok: false, ms: r.ms, error: r.error + (r.detail ? " · " + r.detail : "") };
+  const res = await runInWorker(r.text, mode, {
+    tmdbId: state.settings.sampleId, type: "movie", season: 1, episode: 1
+  }, mode === "deep" ? 22000 : 8000);
+  return { ok: res.ok, ms: r.ms + (res.ms || 0),
+    detail: res.ok ? (mode === "deep" ? (res.count || 0) + " সোর্স" : "লোড ✓") : null,
+    error: res.error, sources: res.sources, count: res.count };
+}
+async function testAddon(a) {
+  if (!a.baseUrl) return { ok: false, ms: 0, error: "ম্যানিফেস্ট URL নেই" };
+  const r = await fetchJSON(a.baseUrl + "/manifest.json", { timeout: 15000 });
+  if (!r.ok) return { ok: false, ms: r.ms, error: r.error + (r.detail ? " · " + r.detail : "") };
+  const cats = (r.data && r.data.catalogs) || [];
+  if (cats.length) {
+    const c = cats[0];
+    const u = a.baseUrl + "/catalog/" + encodeURIComponent(c.type || "movie") + "/" + encodeURIComponent(c.id) + ".json";
+    const cr = await fetchJSON(u, { timeout: 15000 });
+    if (!cr.ok) return { ok: false, ms: r.ms + cr.ms, error: "ক্যাটালগ: " + cr.error };
+    const n = ((cr.data && cr.data.metas) || []).length;
+    return { ok: true, ms: r.ms + cr.ms, detail: n + " আইটেম" };
+  }
+  return { ok: true, ms: r.ms, detail: "অ্যাডন (ক্যাটালগ নেই)" };
+}
+const isAddon = (x) => x && x.manifest !== undefined;
+
+function testables() {
+  const out = [];
+  for (const p of state.providers) {
+    if (p.group) { out.push({ kind: "group", item: p }); }
+    else out.push({ kind: "provider", item: p });
+  }
+  for (const a of state.addons) out.push({ kind: "addon", item: a });
+  return out;
+}
+function testKeyOf(t) {
+  return t.kind === "addon" ? "a:" + t.item.key : (t.item.parentKey ? "c:" : "p:") + t.item.key;
+}
+async function runOne(t, mode) {
+  if (t.kind === "addon") return testAddon(t.item);
+  if (t.kind === "group") {
+    const kids = state.providers.filter(p => p.parentKey === t.item.key);
+    if (!kids.length) return { ok: true, ms: 0, detail: "গ্রুপ (প্লাগইন নেই)" };
+    const rs = await Promise.all(kids.map(k => testProvider(k, mode)));
+    const ok = rs.filter(r => r.ok).length;
+    return { ok: ok > 0, ms: Math.max.apply(null, rs.map(r => r.ms || 0)),
+      detail: ok + "/" + kids.length + " চালু" };
+  }
+  return testProvider(t.item, mode);
+}
+
+let testing = false;
+async function testAll() {
+  if (testing) { toast("টেস্ট চলছে…"); return; }
+  const list = testables();
+  if (!list.length) { toast("আগে একটা রিপোজিটরি ইনস্টল করুন"); openSettings(); return; }
+  testing = true;
+  const mode = state.settings.testMode === "deep" ? "deep" : "quick";
+  openSheet(list, mode);
+  const t0 = performance.now();
+  let done = 0, pass = 0, fail = 0;
+  const tick = setInterval(() => {
+    const st = $("#sheetStat");
+    if (st) st.innerHTML = statHTML(done, list.length, performance.now() - t0, pass, fail);
+    $$(".trow.run").forEach(row => {
+      const s = parseFloat(row.dataset.start || "0");
+      const v = $(".tv", row); if (v && s) v.textContent = fmtMs(performance.now() - s);
+    });
+  }, 90);
+
+  const queue = list.slice();
+  const workers = Array.from({ length: 3 }, async () => {
+    while (queue.length) {
+      const t = queue.shift();
+      const row = $('[data-tk="' + CSS.escape(testKeyOf(t)) + '"]');
+      if (row) { row.classList.add("run"); row.dataset.start = String(performance.now()); }
+      const r = await runOne(t, mode);
+      done++; if (r.ok) pass++; else fail++;
+      state.tests[testKeyOf(t)] = { ok: r.ok, ms: Math.round(r.ms || 0), detail: r.detail || "", error: r.error || "", at: Date.now(), mode: mode };
+      save();
+      if (row) {
+        row.classList.remove("run");
+        row.classList.add(r.ok ? "ok" : "bad");
+        const v = $(".tv", row);
+        if (v) v.textContent = (r.ok ? "✓ " : "✗ ") + fmtMs(r.ms) + (r.detail ? " · " + r.detail : "");
+        if (!r.ok && r.error) {
+          const e = document.createElement("div"); e.className = "err"; e.textContent = r.error;
+          const n = $(".tn", row); if (n) n.appendChild(e);
+        }
+      }
+      if (location.hash.indexOf("settings") > -1) refreshTestBadges();
+    }
+  });
+  await Promise.all(workers);
+  clearInterval(tick);
+  const st = $("#sheetStat");
+  if (st) st.innerHTML = statHTML(done, list.length, performance.now() - t0, pass, fail, true);
+  testing = false;
+  if (location.hash.indexOf("settings") > -1) refreshTestBadges();
+  toast("টেস্ট শেষ · " + pass + " ✓ / " + fail + " ✗");
+}
+function statHTML(done, total, ms, pass, fail, finished) {
+  return '<span>' + (finished ? "শেষ" : "চলছে") + ' <b>' + done + "/" + total + "</b></span>" +
+    '<span>সময় <b>' + fmtMs(ms) + "</b></span>" +
+    '<span style="color:var(--ok)">✓ <b>' + pass + "</b></span>" +
+    '<span style="color:var(--bad)">✗ <b>' + fail + "</b></span>" +
+    '<span style="margin-left:auto">' + (state.settings.testMode === "deep" ? "Deep" : "Quick") + "</span>";
+}
+function openSheet(list, mode) {
+  const host = $("#sheetHost");
+  host.innerHTML = '<div class="sheet"><div class="inner">' +
+    '<div class="sh"><h3>এক্সটেনশন টেস্ট</h3><span class="tiny">' + (mode === "deep" ? "Deep · সোর্স পর্যন্ত" : "Quick · লোড পর্যন্ত") + "</span>" +
+    '<button class="x" data-act="closesheet">বন্ধ</button></div>' +
+    '<div class="tstat" id="sheetStat">' + statHTML(0, list.length, 0, 0, 0) + "</div>" +
+    '<div class="tlist">' + list.map(t => {
+      const it = t.item;
+      const sub = t.kind === "addon" ? "Stremio addon" : t.kind === "group" ? "গ্রুপ" : (it.parentKey ? "সাব-প্লাগইন" : "Nuvio provider");
+      return '<div class="trow" data-tk="' + esc(testKeyOf(t)) + '">' +
+        '<div class="tn">' + esc(it.name || it.id) + '<span class="sb">' + sub + "</span></div>" +
+        '<div class="tv">অপেক্ষায়…</div></div>';
+    }).join("") + "</div></div></div>";
+}
+function closeSheet() { $("#sheetHost").innerHTML = ""; }
+
+/* ---------------- content: TMDB (India rows) ---------------- */
+const TMDB = "https://api.themoviedb.org/3";
+const IMG = "https://image.tmdb.org/t/p/";
+const INDIA_ROWS = [
+  { key: "trending", title: "ভারতে ট্রেন্ডিং", type: "movie", path: "/trending/movie/week", params: { region: "IN" } },
+  { key: "hindi", title: "হিন্দি সিনেমা", type: "movie", path: "/discover/movie", params: { with_original_language: "hi", with_origin_country: "IN", sort_by: "popularity.desc", "vote_count.gte": 40 } },
+  { key: "tamil", title: "তামিল সিনেমা", type: "movie", path: "/discover/movie", params: { with_original_language: "ta", sort_by: "popularity.desc", "vote_count.gte": 20 } },
+  { key: "telugu", title: "তেলুগু সিনেমা", type: "movie", path: "/discover/movie", params: { with_original_language: "te", sort_by: "popularity.desc", "vote_count.gte": 20 } },
+  { key: "malayalam", title: "মালয়ালাম সিনেমা", type: "movie", path: "/discover/movie", params: { with_original_language: "ml", sort_by: "popularity.desc", "vote_count.gte": 10 } },
+  { key: "hinditv", title: "হিন্দি ওয়েব সিরিজ", type: "tv", path: "/discover/tv", params: { with_original_language: "hi", sort_by: "popularity.desc", "vote_count.gte": 10 } },
+  { key: "tamiltv", title: "তামিল ও তেলুগু সিরিজ", type: "tv", path: "/discover/tv", params: { with_original_language: "ta", sort_by: "popularity.desc" } }
+];
+const GLOBAL_ROWS = [
+  { key: "gtrending", title: "বিশ্বে ট্রেন্ডিং", type: "movie", path: "/trending/movie/week", params: {} },
+  { key: "gtop", title: "সর্বকালের সেরা", type: "movie", path: "/movie/top_rated", params: {} },
+  { key: "gtv", title: "জনপ্রিয় সিরিজ", type: "tv", path: "/tv/popular", params: {} }
+];
+function tmdbURL(path, params) {
+  const u = new URL(TMDB + path);
+  u.searchParams.set("api_key", state.settings.tmdbKey);
+  Object.keys(params || {}).forEach(k => u.searchParams.set(k, params[k]));
+  return u.toString();
+}
+function normTmdb(it, type) {
+  const title = it.title || it.name || it.original_title || it.original_name || "—";
+  const date = it.release_date || it.first_air_date || "";
+  return {
+    src: "tmdb", type: type, tmdbId: it.id, title: title,
+    poster: it.poster_path ? IMG + "w342" + it.poster_path : "",
+    backdrop: it.backdrop_path ? IMG + "w780" + it.backdrop_path : "",
+    year: date ? date.slice(0, 4) : "", rating: it.vote_average ? it.vote_average.toFixed(1) : "",
+    overview: it.overview || "", lang: (it.original_language || "").toLowerCase()
+  };
+}
+async function tmdbRows() {
+  const rows = [];
+  const defs = state.settings.regionMode === "india" ? INDIA_ROWS : GLOBAL_ROWS;
+  const key = state.settings.tmdbKey;
+  if (!key) return { rows: rows, error: "TMDB কী নেই — সেটিংসে দিন" };
+  const results = await Promise.all(defs.map(d => fetchJSON(tmdbURL(d.path, d.params), { timeout: 15000 })));
+  let firstErr = null;
+  results.forEach((r, i) => {
+    if (!r.ok) { if (!firstErr) firstErr = r.error + (r.status === 401 ? " (TMDB কী ভুল/বাতিল)" : ""); return; }
+    const items = ((r.data && r.data.results) || []).slice(0, 20).map(it => normTmdb(it, defs[i].type)).filter(x => x.poster);
+    if (items.length) rows.push({ title: defs[i].title, source: "TMDB · " + (state.settings.regionMode === "india" ? "ভারত" : "গ্লোবাল"), items: items });
+  });
+  return { rows: rows, error: firstErr };
+}
+
+/* ---------------- content: stremio addon rows ---------------- */
+const INDIA_RE = /india|hindi|tamil|telugu|malayalam|kannada|marathi|bengali|bangla|punjabi|bollywood|desi|urdu/i;
+function addonWanted(a) {
+  if (state.settings.regionMode !== "india") return true;
+  const l = a.langs || [];
+  if (l.some(x => INDIC.indexOf(x) > -1)) return true;
+  return INDIA_RE.test(a.name || "") || (a.catalogs || []).some(c => INDIA_RE.test(c.name || "") || INDIA_RE.test(c.id || ""));
+}
+function normMeta(m, type) {
+  return {
+    src: "addon", type: m.type || type, id: m.id, title: m.name || "—",
+    poster: m.poster || "", backdrop: m.background || m.poster || "",
+    year: (m.releaseInfo || m.year || "").toString().slice(0, 4),
+    rating: m.imdbRating ? String(m.imdbRating).slice(0, 3) : "",
+    overview: m.description || "", lang: (m.language || "").toLowerCase()
+  };
+}
+async function addonRows() {
+  const rows = [], errors = [];
+  const addons = state.addons.filter(a => a.enabled && a.baseUrl && addonWanted(a));
+  const jobs = [];
+  addons.forEach(a => (a.catalogs || []).slice(0, 3).forEach(c => {
+    if (c.type !== "movie" && c.type !== "series") return;
+    const u = a.baseUrl + "/catalog/" + encodeURIComponent(c.type) + "/" + encodeURIComponent(c.id) + ".json";
+    jobs.push({ a: a, c: c, p: fetchJSON(u, { timeout: 15000 }) });
+  }));
+  const res = await Promise.all(jobs.map(j => j.p));
+  res.forEach((r, i) => {
+    const j = jobs[i];
+    if (!r.ok) { errors.push(j.a.name + ": " + r.error); return; }
+    const items = ((r.data && r.data.metas) || []).slice(0, 20).map(m => normMeta(m, j.c.type)).filter(x => x.poster);
+    if (items.length) rows.push({ title: (j.c.name || j.c.id) + " · " + j.a.name, source: "Addon", items: items });
+  });
+  return { rows: rows, error: errors.length ? errors[0] : null };
+}
+
+/* ---------------- views ---------------- */
+let viewToken = 0;
+function setTab(tab) {
+  $$(".tabbar .tab").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+}
+function updateChip() {
+  $("#regionChip").textContent = state.settings.regionMode === "india" ? "ভারত" : "গ্লোবাল";
+}
+
+async function renderHome() {
+  setTab("home");
+  const token = ++viewToken;
+  const v = $("#view");
+  v.innerHTML = '<div class="section" style="padding-bottom:0"><div class="sk" style="height:270px;border-radius:0"></div></div>' +
+    '<div class="section"><div class="sk" style="height:14px;width:130px;margin-bottom:12px"></div>' +
+    '<div class="strip">' + Array.from({ length: 5 }, () => '<div class="card-th"><div class="sk" style="width:104px;height:156px"></div></div>').join("") + "</div></div>";
+
+  const [tm, ad] = await Promise.all([tmdbRows(), addonRows()]);
+  if (token !== viewToken) return;
+  let rows = tm.rows.concat(ad.rows);
+  const errs = [tm.error, ad.error].filter(Boolean);
+
+  if (!rows.length) {
+    v.innerHTML = '<div class="empty"><div class="big">🎬</div>' +
+      "<div><b>এখনো কোনো কনটেন্ট আসেনি</b></div>" +
+      '<div class="tiny" style="margin:8px 0 14px">' + esc(errs[0] || "কোনো সোর্স চালু নেই") + "</div>" +
+      '<button class="btn-primary" data-act="tab" data-tab="settings">সেটিংসে যান</button></div>' +
+      '<div class="footer">' + BUILD + "</div>";
+    return;
+  }
+
+  const heroItem = pickHero(rows);
+  v.innerHTML = heroHTML(heroItem) +
+    (errs.length ? '<div class="section"><div class="status bad">' + esc(errs[0]) + "</div></div>" : "") +
+    rows.map((r, i) => rowHTML(r, i)).join("") +
+    '<div class="footer">' + BUILD + " · Nuvio manifest + Stremio addon</div>";
+}
+function pickHero(rows) {
+  for (const r of rows) {
+    const it = r.items.find(x => x.backdrop) || r.items[0];
+    if (it) return it;
+  }
+  return null;
+}
+function heroHTML(it) {
+  if (!it) return "";
+  const img = it.backdrop || it.poster;
+  return '<div class="hero">' +
+    (img ? '<img class="bd" src="' + esc(img) + '" alt="">' : "") +
+    '<div class="fade2"></div><div class="fade"></div>' +
+    '<div class="meta"><div class="kicker">আজকের হিরো</div>' +
+    "<h1>" + esc(it.title) + "</h1>" +
+    '<div class="facts">' + (it.year ? "<span>" + esc(it.year) + "</span>" : "") +
+    (it.rating ? "<span>★ " + esc(it.rating) + "</span>" : "") +
+    (it.lang ? "<span>" + esc(LANG_LABEL[it.lang] || it.lang.toUpperCase()) + "</span>" : "") +
+    "<span>" + (it.type === "tv" ? "সিরিজ" : "সিনেমা") + "</span></div>" +
+    (it.overview ? '<div class="ov">' + esc(it.overview) + "</div>" : "") +
+    '<div class="btns"><button class="btn-primary" data-act="open" data-i="' + esc(JSON.stringify(it)) + '">ডিটেইলস দেখুন</button>' +
+    '<button class="btn-ghost" data-act="tab" data-tab="settings">এক্সটেনশন</button></div></div></div>';
+}
+function rowHTML(r, i) {
+  return '<div class="row"><div class="rhead"><h3>' + esc(r.title) + '</h3><span class="src">' + esc(r.source) + "</span></div>" +
+    '<div class="strip">' + r.items.map(it => cardHTML(it)).join("") + "</div></div>";
+}
+function cardHTML(it) {
+  const data = esc(JSON.stringify(it));
+  return '<button class="card-th" data-act="open" data-i="' + data + '">' +
+    '<div class="ph">' + (it.poster ? '<img loading="lazy" src="' + esc(it.poster) + '" alt="">' : "") +
+    (it.rating ? '<span class="rate">★ ' + esc(it.rating) + "</span>" : "") +
+    (it.lang ? '<span class="lang">' + esc(it.lang) + "</span>" : "") + "</div>" +
+    '<div class="nm">' + esc(it.title) + "</div>" +
+    '<div class="yr">' + esc(it.year || "") + "</div></button>";
+}
+
+/* ---------------- details ---------------- */
+async function renderDetails(kind, type, id) {
+  setTab("home");
+  const token = ++viewToken;
+  const v = $("#view");
+  v.innerHTML = '<div class="dback"><button data-act="back">‹ ফিরে যান</button></div>' +
+    '<div class="sk" style="height:230px;border-radius:0"></div>' +
+    '<div class="section"><div class="sk" style="height:20px;width:60%;margin-bottom:10px"></div>' +
+    '<div class="sk" style="height:12px;width:90%;margin-bottom:6px"></div>' +
+    '<div class="sk" style="height:12px;width:75%"></div></div>';
+
+  let d = null;
+  if (kind === "tmdb") d = await tmdbDetails(type, id);
+  else d = await addonDetails(type, id);
+  if (token !== viewToken) return;
+  if (!d) { v.innerHTML = '<div class="dback"><button data-act="back">‹ ফিরে যান</button></div>' +
+    '<div class="empty">ডিটেইলস আনা যায়নি</div>'; return; }
+
+  v.innerHTML = '<div class="dback"><button data-act="back">‹ ফিরে যান</button></div>' +
+    '<div class="dhero">' + ((d.backdrop || d.poster) ? '<img src="' + esc(d.backdrop || d.poster) + '" alt="">' : "") + '<div class="fade"></div></div>' +
+    '<div class="dbody"><h1>' + esc(d.title) + "</h1>" +
+    '<div class="dmeta">' + d.meta.map(m => '<span class="' + (m.cls || "") + '">' + esc(m.t) + "</span>").join("") + "</div>" +
+    (d.overview ? '<p class="dov">' + esc(d.overview) + "</p>" : "") +
+    '<div class="section" style="padding:0 0 6px"><h2 style="font-size:14px">সোর্স</h2></div>' +
+    '<div id="srcHost"><div class="srcbox"><div class="srow"><div class="sp"><div class="sname">সোর্স খোঁজা হচ্ছে…</div>' +
+    '<div class="sdet">ইনস্টল করা এক্সটেনশনগুলো চেক হচ্ছে</div></div><span class="badge-ms run">…</span></div></div></div>' +
+    (d.cast && d.cast.length ? '<div class="section" style="padding:0"><h2 style="font-size:14px">কাস্ট</h2><div class="cast">' +
+      d.cast.map(c => '<div class="c">' + (c.img ? '<img src="' + esc(c.img) + '" alt="">' : '<div style="width:74px;height:74px;border-radius:50%;background:var(--card2)"></div>') +
+        '<div class="n">' + esc(c.name) + "</div></div>").join("") + "</div></div>" : "") +
+    '<div class="footer">' + BUILD + "</div></div>";
+
+  loadSources(d);
+}
+async function tmdbDetails(type, id) {
+  const u = new URL(TMDB + "/" + (type === "tv" ? "tv" : "movie") + "/" + encodeURIComponent(id));
+  u.searchParams.set("api_key", state.settings.tmdbKey);
+  u.searchParams.set("append_to_response", "credits,external_ids");
+  const r = await fetchJSON(u.toString(), { timeout: 15000 });
+  if (!r.ok) return null;
+  const x = r.data || {};
+  const title = x.title || x.name || "—";
+  const meta = [];
+  const yr = (x.release_date || x.first_air_date || "").slice(0, 4);
+  if (yr) meta.push({ t: yr });
+  if (x.vote_average) meta.push({ t: "★ " + x.vote_average.toFixed(1) });
+  if (x.runtime) meta.push({ t: x.runtime + " মিনিট" });
+  if (x.number_of_seasons) meta.push({ t: x.number_of_seasons + " সিজন" });
+  if (x.original_language) meta.push({ t: LANG_LABEL[x.original_language] || x.original_language.toUpperCase() });
+  (x.genres || []).slice(0, 3).forEach(g => meta.push({ t: g.name, cls: "g" }));
+  return {
+    kind: "tmdb", type: type, tmdbId: x.id, title: title,
+    backdrop: x.backdrop_path ? IMG + "w780" + x.backdrop_path : "",
+    poster: x.poster_path ? IMG + "w500" + x.poster_path : "",
+    overview: x.overview || "", meta: meta,
+    imdb: (x.external_ids && x.external_ids.imdb_id) || "",
+    cast: ((x.credits && x.credits.cast) || []).slice(0, 12).map(c => ({
+      name: c.name, img: c.profile_path ? IMG + "w185" + c.profile_path : ""
+    }))
+  };
+}
+async function addonDetails(type, id) {
+  const a = state.addons.find(x => x.enabled && x.baseUrl);
+  let m = null;
+  if (a) {
+    const r = await fetchJSON(a.baseUrl + "/meta/" + encodeURIComponent(type) + "/" + encodeURIComponent(id) + ".json", { timeout: 15000 });
+    if (r.ok && r.data && r.data.meta) m = r.data.meta;
+  }
+  if (!m) return null;
+  const meta = [];
+  if (m.releaseInfo) meta.push({ t: m.releaseInfo });
+  if (m.imdbRating) meta.push({ t: "★ " + String(m.imdbRating).slice(0, 3) });
+  if (m.runtime) meta.push({ t: m.runtime });
+  (m.genres || []).slice(0, 3).forEach(g => meta.push({ t: g, cls: "g" }));
+  return { kind: "addon", type: type, id: m.id, title: m.name, backdrop: m.background || m.poster || "", poster: m.poster || "",
+    overview: m.description || "", meta: meta, imdb: /^tt/.test(m.id) ? m.id : "",
+    cast: ((m.cast || []).slice(0, 12)).map(n => ({ name: n, img: "" })) };
+}
+async function loadSources(d) {
+  const host = $("#srcHost");
+  if (!host) return;
+  const addons = state.addons.filter(a => a.enabled && a.baseUrl);
+  const provs = state.providers.filter(p => p.enabled && !p.group && p.fileUrl);
+  const items = [];
+  addons.forEach(a => items.push({ name: a.name, tag: "Addon", run: () => addonStreams(a, d) }));
+  provs.forEach(p => items.push({ name: p.name, tag: p.parentKey ? "সাব-প্লাগইন" : "Nuvio", run: () => providerStreams(p, d) }));
+  if (!items.length) {
+    host.innerHTML = '<div class="srcbox"><div class="srow"><div class="sp"><div class="sname">কোনো সোর্স এক্সটেনশন চালু নেই</div>' +
+      '<div class="sdet">সেটিংসে গিয়ে প্লাগইন/অ্যাডন চালু করুন</div></div>' +
+      '<button class="mini" data-act="tab" data-tab="settings">সেটিংস</button></div></div>';
+    return;
+  }
+  host.innerHTML = '<div class="srcbox" id="srcList">' + items.map((it, i) =>
+    '<div class="srow" data-si="' + i + '"><div class="sp"><div class="sname">' + esc(it.name) + "</div>" +
+    '<div class="sdet">' + esc(it.tag) + ' · খোঁজা হচ্ছে…</div></div><span class="badge-ms run" data-v>…</span></div>').join("") + "</div>" +
+    '<div id="linkHost"></div>';
+  const linkHost = $("#linkHost");
+  let allLinks = 0;
+  await Promise.all(items.map(async (it, i) => {
+    const t0 = performance.now();
+    let r;
+    try { r = await it.run(); } catch (e) { r = { ok: false, error: String(e.message || e), links: [] }; }
+    const ms = performance.now() - t0;
+    const row = $('#srcList .srow[data-si="' + i + '"]');
+    if (row) {
+      const v = $("[data-v]", row);
+      v.className = "badge-ms " + (r.ok ? "" : "bad");
+      v.textContent = (r.ok ? "✓ " : "✗ ") + fmtMs(ms);
+      $(".sdet", row).textContent = it.tag + " · " + (r.ok ? (r.links.length + " সোর্স") : (r.error || "ব্যর্থ"));
+    }
+    if (r.links && r.links.length) {
+      allLinks += r.links.length;
+      const box = document.createElement("div");
+      box.className = "srcbox";
+      box.innerHTML = '<div class="srow" style="background:var(--card2)"><div class="sp"><div class="sname">' +
+        esc(it.name) + '</div><div class="sdet">' + r.links.length + " সোর্স · " + fmtMs(ms) + "</div></div></div>" +
+        r.links.map(l => '<div class="linkrow"><span class="q">' + esc(l.quality || "link") + "</span>" +
+          '<span class="t">' + esc(clamp(l.name || l.url, 46)) + "</span>" +
+          '<button class="mini" data-act="copy" data-u="' + esc(l.url) + '">কপি</button>' +
+          '<a class="mini" href="' + esc(l.url) + '" target="_blank" rel="noopener">খুলুন</a></div>').join("");
+      linkHost.appendChild(box);
+    }
+  }));
+  if (!allLinks) {
+    const p = document.createElement("div");
+    p.className = "status bad";
+    p.textContent = "এই টাইটেলে কোনো সোর্স পাওয়া যায়নি। (ব্রাউজারে চললে অনেক সাইট CORS-এ আটকে যায় — APK বিল্ডে এটা হয় না।)";
+    linkHost.appendChild(p);
+  }
+}
+async function addonStreams(a, d) {
+  const sid = d.imdb || d.id;
+  if (!sid) return { ok: false, error: "IMDb আইডি নেই", links: [] };
+  const r = await fetchJSON(a.baseUrl + "/stream/" + encodeURIComponent(d.type === "tv" ? "series" : "movie") + "/" + encodeURIComponent(sid) + ".json", { timeout: 15000 });
+  if (!r.ok) return { ok: false, error: r.error, links: [] };
+  const ss = (r.data && r.data.streams) || [];
+  return { ok: true, links: ss.slice(0, 25).map(s => ({
+    name: s.title || s.name || s.description || "stream",
+    url: s.url || (s.externalUrl || ""),
+    quality: (s.name || "").replace(/\n/g, " ").slice(0, 12) || "auto"
+  })).filter(l => l.url) };
+}
+async function providerStreams(p, d) {
+  const t0 = performance.now();
+  const code = await fetchText(p.fileUrl, { timeout: 15000 });
+  if (!code.ok) return { ok: false, error: code.error, links: [] };
+  const res = await runInWorker(code.text, "deep", {
+    tmdbId: d.tmdbId || d.id, type: d.type === "tv" ? "tv" : "movie", season: 1, episode: 1
+  }, 20000);
+  if (!res.ok) return { ok: false, error: res.error, links: [] };
+  const links = (res.sources || []).map(s => ({
+    name: s.name || s.title || s.quality || "source",
+    url: s.url || s.link || s.streamUrl || "",
+    quality: s.quality || s.resolution || "auto"
+  })).filter(l => l.url);
+  return { ok: true, links: links };
+}
+
+/* ---------------- settings ---------------- */
+function openSettings() { location.hash = "#/settings"; }
+function renderSettings() {
+  setTab("settings");
+  ++viewToken;
+  const v = $("#view");
+  const s = state.settings;
+  const provs = state.providers;
+  const addons = state.addons;
+
+  v.innerHTML =
+    '<div class="section"><h2>এক্সটেনশন</h2>' +
+    '<div class="sub">Nuvio manifest JSON বা Stremio addon URL — দুটোই চলবে</div>' +
+    '<div class="card"><h3>রিপোজিটরি যোগ করুন</h3>' +
+    '<p class="desc">ম্যানিফেস্ট URL পেস্ট করুন, অথবা পুরো JSON বডি বসান</p>' +
+    '<div class="capsule" id="capBox"><input id="repoInput" placeholder="https://…/manifest.json" autocomplete="off" spellcheck="false">' +
+    '<button data-act="install">ইনস্টল</button></div>' +
+    '<div style="display:flex;gap:8px;margin-top:9px">' +
+    '<button class="mini" data-act="jsonmode">JSON পেস্ট</button>' +
+    '<button class="mini" data-act="paste">ক্লিপবোর্ড</button>' +
+    '<button class="mini" data-act="quickadd" data-u="https://raw.githubusercontent.com/yoruix/nuvio-providers/refs/heads/main/manifest.json">নমুনা রিপো</button>' +
+    "</div>" +
+    '<div id="installStatus"></div></div>' +
+
+    '<div class="card"><h3>ইনস্টলড <span class="tiny">(' + (provs.length + addons.length) + ")</span></h3>" +
+    '<p class="desc">সুইচ দিয়ে যেকোনো এক্সটেনশন চালু/বন্ধ করুন</p>' +
+    (provs.length + addons.length ? '<div class="plist">' + provs.map(p => provRowHTML(p)).join("") + addons.map(a => addonRowHTML(a)).join("") + "</div>"
+      : '<div class="tiny">এখনো কিছু ইনস্টল করা নেই। উপরের বক্সে ম্যানিফেস্ট দিন।</div>') +
+    "</div>" +
+
+    '<div class="card"><h3>কনটেন্ট রিজিয়ন</h3><p class="desc">হোম স্ক্রিনে কোন কনটেন্ট আসবে</p>' +
+    '<div class="seg" id="segRegion"><button data-act="region" data-r="india" class="' + (s.regionMode === "india" ? "on" : "") + '">ভারত</button>' +
+    '<button data-act="region" data-r="global" class="' + (s.regionMode === "global" ? "on" : "") + '">গ্লোবাল</button></div></div>' +
+
+    '<div class="card"><h3>টেস্ট মোড</h3><p class="desc">Quick = কোড লোড হয় কিনা · Deep = সত্যিই সোর্স আনে কিনা</p>' +
+    '<div class="seg"><button data-act="testmode" data-m="quick" class="' + (s.testMode === "quick" ? "on" : "") + '">Quick</button>' +
+    '<button data-act="testmode" data-m="deep" class="' + (s.testMode === "deep" ? "on" : "") + '">Deep</button></div>' +
+    '<div class="tiny" style="margin-top:8px">Deep টেস্ট TMDB আইডি <b>' + esc(s.sampleId) + "</b> দিয়ে চলে (৩ ইডিয়টস)</div></div>" +
+
+    '<div class="card"><h3>TMDB কী</h3><p class="desc">হোম রো ও ডিটেইলসের জন্য (ফ্রি কী: themoviedb.org/settings/api)</p>' +
+    '<div class="capsule"><input id="tmdbInput" value="' + esc(s.tmdbKey) + '" placeholder="TMDB API key" spellcheck="false">' +
+    '<button data-act="savekey">সেভ</button></div>' +
+    '<div class="tiny" style="margin-top:8px">ডিফল্টে একটি পাবলিক কী দেওয়া আছে — নিজের কী দিলে সবচেয়ে নির্ভরযোগ্য।</div></div>' +
+
+    '<div class="card"><h3>রিপোজিটরি</h3>' +
+    (state.repos.length ? state.repos.map(r => '<div class="prow"><div class="pi"><div class="pn">' + esc(r.name) + "</div>" +
+      '<div class="pd">' + esc(r.kind) + " · " + esc(r.url ? clamp(r.url, 42) : "JSON পেস্ট") + "</div></div>" +
+      '<button class="mini" data-act="rmrepo" data-k="' + esc(r.id) + '">মুছুন</button></div>').join("")
+      : '<div class="tiny">কোনো রিপো নেই</div>') + "</div>" +
+
+    '<div class="card"><h3>সম্পর্কে</h3><p class="desc">NuvioLite — একটাই HTML ফাইল। কোনো সার্ভার নেই, সব ডেটা আপনার ব্রাউজারেই থাকে।</p>' +
+    '<div class="tiny">Build: ' + BUILD + "</div>" +
+    '<div class="tiny" style="margin-top:6px">প্লাগইন কোড Web Worker-এ চলে। ব্রাউজারে কিছু সাইট CORS-এ ব্লক হয় — পূর্ণ স্ক্র্যাপিংয়ের জন্য APK লাগবে।</div></div>' +
+    '<div class="footer">' + BUILD + "</div>";
+}
+function provRowHTML(p) {
+  const t = state.tests[(p.parentKey ? "c:" : "p:") + p.key];
+  const kids = p.group ? state.providers.filter(x => x.parentKey === p.key).length : 0;
+  const open = openGroups.has(p.key);
+  return '<div class="prow' + (p.parentKey ? " child" : "") + '">' +
+    (kids ? '<button class="arw' + (open ? " open" : "") + '" data-act="expand" data-k="' + esc(p.key) + '">▶</button>'
+      : '<span class="arw ghost">▶</span>') +
+    (p.logo ? '<img class="lg" src="' + esc(p.logo) + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '<span class="lg"></span>') +
+    '<div class="pi"><div class="pn">' + esc(p.name) + "</div>" +
+    '<div class="pd">' + esc([p.version ? "v" + p.version : "", (p.langs || []).map(l => LANG_LABEL[l] || l).slice(0, 3).join("/")].filter(Boolean).join(" · ") || p.repoName) +
+    ' <span class="tst ' + (t ? (t.ok ? "ok" : "bad") : "") + '" data-tb="' + esc(p.key) + '">' +
+    (t ? (t.ok ? "✓ " : "✗ ") + fmtMs(t.ms) : "—") + "</span></div></div>" +
+    (kids ? '<span class="cnt">+' + kids + "</span>" : "") +
+    '<label class="sw' + (p.enabled ? " on" : "") + '"><input type="checkbox" data-act="toggle" data-k="' + esc(p.key) + '"' + (p.enabled ? " checked" : "") + '><i></i></label>' +
+    "</div>";
+}
+function addonRowHTML(a) {
+  const t = state.tests["a:" + a.key];
+  return '<div class="prow"><span class="arw ghost">▶</span>' +
+    '<span class="lg" style="display:grid;place-items:center;font-size:11px;color:#c4b5fd">S</span>' +
+    '<div class="pi"><div class="pn">' + esc(a.name) + "</div>" +
+    '<div class="pd">Stremio addon · ' + (a.catalogs || []).length + " ক্যাটালগ" +
+    ' <span class="tst ' + (t ? (t.ok ? "ok" : "bad") : "") + '">' + (t ? (t.ok ? "✓ " : "✗ ") + fmtMs(t.ms) : "—") + "</span></div></div>" +
+    '<label class="sw' + (a.enabled ? " on" : "") + '"><input type="checkbox" data-act="toggleaddon" data-k="' + esc(a.key) + '"' + (a.enabled ? " checked" : "") + '><i></i></label>' +
+    "</div>";
+}
+function refreshTestBadges() {
+  state.providers.forEach(p => {
+    const el = $('[data-tb="' + CSS.escape(p.key) + '"]');
+    const t = state.tests[(p.parentKey ? "c:" : "p:") + p.key];
+    if (el && t) { el.className = "tst " + (t.ok ? "ok" : "bad"); el.textContent = (t.ok ? "✓ " : "✗ ") + fmtMs(t.ms); }
+  });
+}
+const openGroups = new Set();
+
+/* ---------------- actions ---------------- */
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const act = btn.dataset.act;
+  try {
+    if (act === "tab") {
+      const tab = btn.dataset.tab;
+      if (tab === "settings") { if (location.hash !== "#/settings") location.hash = "#/settings"; else renderSettings(); }
+      else { location.hash = "#/home"; }
+      return;
+    }
+    if (act === "back") { history.length > 1 ? history.back() : (location.hash = "#/home"); return; }
+    if (act === "testall") { testAll(); return; }
+    if (act === "closesheet") { closeSheet(); return; }
+    if (act === "open") {
+      const it = JSON.parse(btn.dataset.i);
+      if (it.src === "tmdb") location.hash = "#/d/tmdb/" + it.type + "/" + it.tmdbId;
+      else location.hash = "#/d/addon/" + it.type + "/" + encodeURIComponent(it.id);
+      return;
+    }
+    if (act === "install") { await doInstall(); return; }
+    if (act === "quickadd") { $("#repoInput").value = btn.dataset.u; await doInstall(); return; }
+    if (act === "paste") {
+      try { const t = await navigator.clipboard.readText(); $("#repoInput").value = t.trim(); toast("ক্লিপবোর্ড থেকে বসানো হলো"); }
+      catch (err) { toast("ক্লিপবোর্ড পড়া যায়নি — হাতে পেস্ট করুন"); }
+      return;
+    }
+    if (act === "jsonmode") {
+      const cap = $("#capBox");
+      const inp = $("#repoInput");
+      if (inp) {
+        const ta = document.createElement("textarea");
+        ta.id = "repoInput"; ta.placeholder = '{ "name": "…", "scrapers": [ … ] }';
+        inp.replaceWith(ta); cap.classList.add("area"); ta.focus();
+      } else {
+        const i2 = document.createElement("input");
+        i2.id = "repoInput"; i2.placeholder = "https://…/manifest.json";
+        $("#repoInput").replaceWith(i2); cap.classList.remove("area");
+      }
+      return;
+    }
+    if (act === "expand") {
+      const k = btn.dataset.k;
+      if (openGroups.has(k)) openGroups.delete(k); else openGroups.add(k);
+      renderSettings();
+      return;
+    }
+    if (act === "region") {
+      state.settings.regionMode = btn.dataset.r; save(); updateChip(); renderSettings();
+      toast(btn.dataset.r === "india" ? "রিজিয়ন: ভারত" : "রিজিয়ন: গ্লোবাল");
+      return;
+    }
+    if (act === "testmode") {
+      state.settings.testMode = btn.dataset.m; save(); renderSettings(); return;
+    }
+    if (act === "savekey") {
+      const k = ($("#tmdbInput").value || "").trim();
+      state.settings.tmdbKey = k; save(); toast(k ? "TMDB কী সেভ হলো" : "কী খালি করা হলো");
+      return;
+    }
+    if (act === "rmrepo") {
+      const k = btn.dataset.k;
+      state.repos = state.repos.filter(r => r.id !== k);
+      state.providers = state.providers.filter(p => p.repoId !== k);
+      state.addons = state.addons.filter(a => a.repoId !== k);
+      save(); renderSettings(); toast("রিপো মুছে ফেলা হলো");
+      return;
+    }
+    if (act === "copy") {
+      const u = btn.dataset.u;
+      try { await navigator.clipboard.writeText(u); toast("লিংক কপি হয়েছে"); }
+      catch (err) { toast("কপি হয়নি — লিংক: " + clamp(u, 40)); }
+      return;
+    }
+  } catch (err) { toast("ত্রুটি: " + (err.message || err)); }
+});
+
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (!el || !el.dataset || !el.dataset.act) return;
+  if (el.dataset.act === "toggle") {
+    const p = state.providers.find(x => x.key === el.dataset.k);
+    if (p) { p.enabled = el.checked; save(); el.closest(".sw").classList.toggle("on", el.checked); }
+    return;
+  }
+  if (el.dataset.act === "toggleaddon") {
+    const a = state.addons.find(x => x.key === el.dataset.k);
+    if (a) { a.enabled = el.checked; save(); el.closest(".sw").classList.toggle("on", el.checked); }
+  }
+});
+
+async function doInstall() {
+  const box = $("#repoInput");
+  const val = box ? box.value : "";
+  const st = $("#installStatus");
+  if (st) st.innerHTML = '<div class="status">ইনস্টল হচ্ছে…</div>';
+  const r = await installRepo(val);
+  if (!r.ok) {
+    if (st) st.innerHTML = '<div class="status bad">ব্যর্থ: ' + esc(r.error) + "</div>";
+    toast("ইনস্টল ব্যর্থ");
+    return;
+  }
+  if (st) st.innerHTML = '<div class="status ok">✓ ' + esc(r.repo) + " · " + r.kind + " · " +
+    r.added + " যোগ হলো" + (r.groups ? " (" + r.groups + " গ্রুপ, " + r.children + " সাব-প্লাগইন)" : "") +
+    (r.note ? " · " + esc(r.note) : "") + "</div>";
+  toast(r.added + " এক্সটেনশন ইনস্টল হয়েছে");
+  setTimeout(() => { if (location.hash.indexOf("settings") > -1) renderSettings(); }, 700);
+}
+
+/* ---------------- routing ---------------- */
+function route() {
+  const h = location.hash || "#/home";
+  const p = h.replace(/^#\/?/, "").split("/");
+  if (p[0] === "settings") { renderSettings(); return; }
+  if (p[0] === "d" && p[1] && p[2] && p[3]) { renderDetails(p[1], p[2], decodeURIComponent(p[3])); return; }
+  renderHome();
+}
+window.addEventListener("hashchange", route);
+
+/* ---------------- boot ---------------- */
+load(); updateChip();
+if (!location.hash) location.hash = "#/home";
+route();
+</script>
+</body>
+</html>
