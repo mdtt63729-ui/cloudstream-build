@@ -6,6 +6,7 @@ Changes from the template:
 - `namespace` and `applicationId` → `com.nuviomanager.app` (matches the new Kotlin package);
 - `versionCode 2`, `versionName "1.1.0"`;
 - optional release signing: if `SIGNING_KEY_PATH`/`KEY_STORE_PASSWORD`/`KEY_ALIAS`/`KEY_PASSWORD` are present the release is signed, otherwise it builds unsigned and still succeeds;
+- `buildFeatures { buildConfig = true }` — required, otherwise `BuildConfig.VERSION_NAME` is an unresolved reference;
 - dependencies unchanged — **no OkHttp needed**.
 
 ```kotlin
@@ -33,6 +34,11 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    // AGP 8+ disables BuildConfig generation by default; MainActivity uses BuildConfig.VERSION_NAME.
+    buildFeatures {
+        buildConfig = true
     }
 
     // Signing is optional: with no keystore present the release build stays unsigned.

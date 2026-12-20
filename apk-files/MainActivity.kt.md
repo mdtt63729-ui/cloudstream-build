@@ -7,7 +7,12 @@ What this file does:
 - loads `https://appassets.androidplatform.net/assets/index.html` (a real https origin, so `localStorage` survives restarts);
 - routes every non-local request to `NativeHttp.fetch()` — this is the step that removes the CORS block;
 - sends external links to the system browser instead of loading them in the WebView;
+- handles Android 15 edge-to-edge insets (targetSdk 35), so the page is never drawn under the system bars;
 - Back = WebView history first, then exit.
+
+> If you would rather not handle insets, the alternative is one line in `app/build.gradle.kts`:
+> `targetSdk = 34`. The warning disappears and Android 15 stops forcing edge-to-edge. For a sideloaded app
+> that is fine; keep 35 if the APK will ever go to Play Store.
 
 ```kotlin
 package com.nuviomanager.app
@@ -29,7 +34,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : AppCompatActivity() {
@@ -40,6 +48,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         applyImmersiveMode()
 
         val assetLoader = WebViewAssetLoader.Builder()
@@ -98,6 +107,15 @@ class MainActivity : AppCompatActivity() {
                     return true
                 }
             }
+        }
+
+        // targetSdk 35 draws edge-to-edge; keep the page out from under the system bars.
+        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
         }
 
         setContentView(webView)
