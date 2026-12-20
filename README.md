@@ -33,6 +33,10 @@ Everything (repo list, extensions, toggles, test results) is stored in `localSto
 
 **Stremio addon** (`resources` / `catalogs`) — used for home rows, details and streams.
 
+## Spec
+
+The full build spec for the Android WebView version is in [`PRD-NuvioLite.md`](PRD-NuvioLite.md).
+
 ## Run it
 
 Open `NuvioLite.html` in a browser (mobile Chrome recommended), or serve it:
